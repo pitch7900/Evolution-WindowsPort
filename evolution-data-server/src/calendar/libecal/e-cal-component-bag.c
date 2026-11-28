@@ -37,7 +37,16 @@ struct _ECalComponentBag {
 	GPtrArray *spans; /* GPtrArray * { ECalComponentBagItem * } */
 	GHashTable *items; /* ECalComponentBagItem * ~> ECalComponentBagItem *; owned by `spans` */
 	guint min_duration_minutes;
+	gboolean use_whole_day;
+
+	ECalComponentBagItemCompareFunc sort_func;
+	gpointer sort_user_data;
+	GDestroyNotify sort_user_data_free;
 };
+
+static void	e_cal_component_bag_repack_locked
+					(ECalComponentBag *self,
+					 GPtrArray *span_changed);
 
 enum {
 	PROP_0,
@@ -90,6 +99,7 @@ e_cal_component_bag_hash_keys_to_array (GHashTable *hash_table,
  * @client: an #ECalClient
  * @comp: an #ECalComponent
  * @min_duration_minutes: minimum duration, in minutes
+ * @use_whole_day: whether to clamp the component start/end time to use the whole day
  * @timezone: (nullable): an #ICalTimezone to calculate the start time for, or %NULL
  *
  * Creates a new #ECalComponentBagItem, which will have prefilled
@@ -97,6 +107,9 @@ e_cal_component_bag_hash_keys_to_array (GHashTable *hash_table,
  *
  * The @min_duration_minutes is used to define the minimum duration, in minutes,
  * the item should have set. Any smaller duration is increased to it.
+ *
+ * The @use_whole_day, if %TRUE, clamps the component start/end time to cover
+ * whole days it touches.
  *
  * The span_index member is always zero here.
  *
@@ -110,6 +123,7 @@ ECalComponentBagItem *
 e_cal_component_bag_item_new (ECalClient *client,
 			      ECalComponent *comp,
 			      guint min_duration_minutes,
+			      gboolean use_whole_day,
 			      ICalTimezone *timezone)
 {
 	ECalComponentBagItem *self;
@@ -127,7 +141,7 @@ e_cal_component_bag_item_new (ECalClient *client,
 	self->uid = g_strdup (e_cal_component_get_uid (comp));
 	self->rid = e_cal_component_get_recurid_as_string (comp);
 
-	e_cal_component_bag_item_read_times (self, min_duration_minutes, timezone);
+	e_cal_component_bag_item_read_times (self, min_duration_minutes, use_whole_day, timezone);
 
 	return self;
 }
@@ -290,6 +304,7 @@ e_cal_component_bag_item_equal_by_comp (gconstpointer item1,
  * e_cal_component_bag_item_read_times:
  * @self: an #ECalComponentBagItem
  * @min_duration_minutes: minimum duration, in minutes
+ * @use_whole_day: whether to clamp the component start/end time to use the whole day
  * @timezone: (nullable): an #ICalTimezone to calculate the start time for, or %NULL
  *
  * Reads the start time and the duration from the set component,
@@ -298,6 +313,9 @@ e_cal_component_bag_item_equal_by_comp (gconstpointer item1,
  * The @min_duration_minutes is used to define the minimum duration, in minutes,
  * the item should have set. Any smaller duration is increased to it.
  *
+ * The @use_whole_day, if %TRUE, clamps the component start/end time to cover
+ * whole days it touches.
+ *
  * Returns: %TRUE when any of the stored times changed, %FALSE if not
  *
  * Since: 3.58
@@ -305,6 +323,7 @@ e_cal_component_bag_item_equal_by_comp (gconstpointer item1,
 gboolean
 e_cal_component_bag_item_read_times (ECalComponentBagItem *self,
 				     guint min_duration_minutes,
+				     gboolean use_whole_day,
 				     ICalTimezone *timezone)
 {
 	ICalComponent *icomp;
@@ -357,6 +376,22 @@ e_cal_component_bag_item_read_times (ECalComponentBagItem *self,
 	if (self->duration_minutes < min_duration_minutes)
 		self->duration_minutes = min_duration_minutes;
 
+	if (use_whole_day && self->start != 0) {
+		time_t start, end;
+
+		start = time_day_begin_with_zone (self->start, timezone);
+		end = time_day_end_with_zone (self->start + (self->duration_minutes * 60), timezone);
+
+		/* the end time is non-inclusive, thus it can use the next date
+		   as the end time, which would add 1 more day to it when
+		   converted to the day end */
+		if (end == time_add_day_with_zone (self->start + (self->duration_minutes * 60), 1, timezone))
+			end = time_add_day_with_zone (end, -1, timezone);
+
+		self->start = start;
+		self->duration_minutes = (end - start) / 60;
+	}
+
 	return old_start != self->start || old_duration_minutes != self->duration_minutes;
 }
 
@@ -377,6 +412,8 @@ e_cal_component_bag_item_read_times (ECalComponentBagItem *self,
  * the @free_user_data if provided, when the user_data instance is the same
  * as the already set.
  *
+ * Either both @copy_user_data and @free_user_data are set, or both are %NULL.
+ *
  * Since: 3.58
  **/
 void
@@ -386,6 +423,7 @@ e_cal_component_bag_item_set_user_data (ECalComponentBagItem *self,
 					GBoxedFreeFunc free_user_data)
 {
 	g_return_if_fail (self != NULL);
+	g_return_if_fail (!copy_user_data == !free_user_data);
 
 	if (self->user_data == user_data) {
 		if (free_user_data)
@@ -453,6 +491,12 @@ e_cal_component_bag_finalize (GObject *object)
 	g_clear_pointer (&self->spans, g_ptr_array_unref);
 	g_clear_pointer (&self->items, g_hash_table_unref);
 	g_clear_object (&self->timezone);
+
+	if (self->sort_user_data_free)
+		self->sort_user_data_free (self->sort_user_data);
+	self->sort_func = NULL;
+	self->sort_user_data = NULL;
+	self->sort_user_data_free = NULL;
 
 	G_OBJECT_CLASS (e_cal_component_bag_parent_class)->finalize (object);
 }
@@ -626,6 +670,7 @@ e_cal_component_bag_init (ECalComponentBag *self)
 	g_rec_mutex_init (&self->lock);
 	self->spans = g_ptr_array_new_with_free_func ((GDestroyNotify) g_ptr_array_unref);
 	self->items = g_hash_table_new (e_cal_component_bag_item_hash_by_comp, e_cal_component_bag_item_equal_by_comp);
+	self->use_whole_day = FALSE;
 }
 
 /**
@@ -728,6 +773,108 @@ e_cal_component_bag_get_min_duration_minutes (ECalComponentBag *self)
 }
 
 /**
+ * e_cal_component_bag_set_use_whole_day:
+ * @self: an #ECalComponentBag
+ * @value: a value to set
+ *
+ * Sets whether the component start/end times should be rounded
+ * to cover the whole day. The default value is %FALSE.
+ *
+ * Changing the value does not influence already added components.
+ * Use e_cal_component_bag_rebuild() to rebuild the content.
+ *
+ * Since: 3.64
+ **/
+void
+e_cal_component_bag_set_use_whole_day (ECalComponentBag *self,
+				       gboolean value)
+{
+	g_return_if_fail (E_IS_CAL_COMPONENT_BAG (self));
+
+	if (!self->use_whole_day == !value)
+		return;
+
+	self->use_whole_day = value;
+}
+
+/**
+ * e_cal_component_bag_get_use_whole_day:
+ * @self: an #ECalComponentBag
+ *
+ * Gets whether the component start/end times are rounded to cover
+ * the whole day, previously set by the e_cal_component_bag_set_use_whole_day().
+ *
+ * Returns: %TRUE, when the times are rounded to the whole day, %FALSE otherwise
+ *
+ * Since: 3.64
+ **/
+gboolean
+e_cal_component_bag_get_use_whole_day (ECalComponentBag *self)
+{
+	g_return_val_if_fail (E_IS_CAL_COMPONENT_BAG (self), FALSE);
+
+	return self->use_whole_day;
+}
+
+/**
+ * e_cal_component_bag_set_sort_func:
+ * @self: an #ECalComponentBag
+ * @sort_func: (nullable): an #ECalComponentBagItemCompareFunc, or %NULL to
+ *    place the items in the order they are added
+ * @user_data: (closure): user data for the @sort_func
+ * @user_data_free: (nullable): a function to free the @user_data, or %NULL
+ *
+ * Sets a comparator used to order the items when placing them into
+ * the spans. The items are placed into the spans in this order, thus
+ * the spans themselves are ordered by their first item.
+ *
+ * The comparator can use the #ECalComponentBagItem:comp of the items to get
+ * the real start time of the components, unlike the #ECalComponentBagItem:start,
+ * which can be clamped to whole days with the e_cal_component_bag_set_use_whole_day().
+ *
+ * Setting the @sort_func re-packs the currently stored items.
+ *
+ * Since: 3.64
+ **/
+void
+e_cal_component_bag_set_sort_func (ECalComponentBag *self,
+				   ECalComponentBagItemCompareFunc sort_func,
+				   gpointer user_data,
+				   GDestroyNotify user_data_free)
+{
+	GPtrArray *span_changed;
+	guint previous_n_spans;
+
+	g_return_if_fail (E_IS_CAL_COMPONENT_BAG (self));
+
+	LOCK (self);
+
+	if (self->sort_user_data_free)
+		self->sort_user_data_free (self->sort_user_data);
+
+	self->sort_func = sort_func;
+	self->sort_user_data = user_data;
+	self->sort_user_data_free = user_data_free;
+
+	if (sort_func && self->spans->len) {
+		previous_n_spans = self->spans->len;
+		span_changed = g_ptr_array_new ();
+
+		e_cal_component_bag_repack_locked (self, span_changed);
+
+		if (span_changed->len)
+			g_signal_emit (self, signals[SPAN_CHANGED], 0, span_changed);
+
+		if (self->spans->len != previous_n_spans)
+			g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_N_SPANS]);
+
+		g_ptr_array_unref (span_changed);
+	}
+
+	UNLOCK (self);
+}
+
+/**
  * e_cal_component_bag_lock:
  * @self: an #ECalComponentBag
  *
@@ -761,39 +908,16 @@ e_cal_component_bag_unlock (ECalComponentBag *self)
 	UNLOCK (self);
 }
 
-/* should hold the lock when calling this */
+/* should hold the lock when calling this; the @item is not part of any span */
 static void
-e_cal_component_place_item_locked (ECalComponentBag *self,
-				   ECalComponentBagItem *item,
-				   gboolean is_new,
-				   GPtrArray **inout_span_changed) /* ECalComponentBagItem * */
+e_cal_component_bag_insert_item_locked (ECalComponentBag *self,
+					ECalComponentBagItem *item)
 {
 	GPtrArray *span_items; /* ECalComponentBagItem * */
-	guint ii, jj, previous_span_index = item->span_index;
+	guint ii, jj;
 	gboolean added = FALSE;
 
-	if (!is_new) {
-		*inout_span_changed = g_ptr_array_new ();
-		span_items = g_ptr_array_index (self->spans, item->span_index);
-
-		jj = span_items->len;
-		g_warn_if_fail (g_ptr_array_find (span_items, item, &jj));
-		item = g_ptr_array_steal_index (span_items, jj);
-
-		if (!span_items->len) {
-			for (jj = item->span_index + 1; jj < self->spans->len; jj++) {
-				span_items = g_ptr_array_index (self->spans, jj);
-				for (ii = 0; ii < span_items->len; ii++) {
-					ECalComponentBagItem *existing = g_ptr_array_index (span_items, ii);
-
-					existing->span_index--;
-					g_ptr_array_add (*inout_span_changed, existing);
-				}
-			}
-		}
-	}
-
-	for (jj = 0; jj < self->spans->len; jj++) {
+	for (jj = 0; jj < self->spans->len && !added; jj++) {
 		gint insert_index = -1;
 
 		added = TRUE;
@@ -817,10 +941,6 @@ e_cal_component_place_item_locked (ECalComponentBag *self,
 		if (added) {
 			item->span_index = jj;
 			g_ptr_array_insert (span_items, insert_index, item);
-
-			if (is_new)
-				g_hash_table_insert (self->items, item, item);
-			break;
 		}
 	}
 
@@ -829,15 +949,99 @@ e_cal_component_place_item_locked (ECalComponentBag *self,
 		span_items = g_ptr_array_new_with_free_func ((GDestroyNotify) e_cal_component_bag_item_free);
 		g_ptr_array_add (self->spans, span_items);
 		g_ptr_array_add (span_items, item);
-
-		if (is_new)
-			g_hash_table_insert (self->items, item, item);
 	}
+}
+
+/* should hold the lock when calling this */
+static void
+e_cal_component_place_item_locked (ECalComponentBag *self,
+				   ECalComponentBagItem *item,
+				   gboolean is_new,
+				   GPtrArray **inout_span_changed) /* ECalComponentBagItem * */
+{
+	GPtrArray *span_items; /* ECalComponentBagItem * */
+	guint ii, jj, previous_span_index = item->span_index;
+
+	if (!is_new) {
+		*inout_span_changed = g_ptr_array_new ();
+		span_items = g_ptr_array_index (self->spans, item->span_index);
+
+		jj = span_items->len;
+		g_warn_if_fail (g_ptr_array_find (span_items, item, &jj));
+		item = g_ptr_array_steal_index (span_items, jj);
+
+		if (!span_items->len) {
+			for (jj = item->span_index + 1; jj < self->spans->len; jj++) {
+				span_items = g_ptr_array_index (self->spans, jj);
+				for (ii = 0; ii < span_items->len; ii++) {
+					ECalComponentBagItem *existing = g_ptr_array_index (span_items, ii);
+
+					existing->span_index--;
+					g_ptr_array_add (*inout_span_changed, existing);
+				}
+			}
+		}
+	}
+
+	e_cal_component_bag_insert_item_locked (self, item);
+
+	if (is_new)
+		g_hash_table_insert (self->items, item, item);
 
 	if (*inout_span_changed) {
 		if (item->span_index != previous_span_index)
 			g_ptr_array_add (*inout_span_changed, item);
 	}
+}
+
+static gint
+e_cal_component_bag_compare_items_cb (gconstpointer aa,
+				      gconstpointer bb,
+				      gpointer user_data)
+{
+	ECalComponentBag *self = user_data;
+	ECalComponentBagItem *item_a = *(ECalComponentBagItem * const *) aa;
+	ECalComponentBagItem *item_b = *(ECalComponentBagItem * const *) bb;
+
+	return self->sort_func (item_a, item_b, self->sort_user_data);
+}
+
+/* should hold the lock when calling this */
+static void
+e_cal_component_bag_repack_locked (ECalComponentBag *self,
+				   GPtrArray *span_changed) /* ECalComponentBagItem * */
+{
+	GPtrArray *items; /* ECalComponentBagItem * */
+	guint ii, jj;
+
+	g_return_if_fail (self->sort_func != NULL);
+
+	items = g_ptr_array_new ();
+
+	for (jj = 0; jj < self->spans->len; jj++) {
+		GPtrArray *span_items = g_ptr_array_index (self->spans, jj);
+
+		while (span_items->len) {
+			g_ptr_array_add (items, g_ptr_array_steal_index (span_items, span_items->len - 1));
+		}
+	}
+
+	g_ptr_array_remove_range (self->spans, 0, self->spans->len);
+
+	g_ptr_array_sort_with_data (items, e_cal_component_bag_compare_items_cb, self);
+
+	for (ii = 0; ii < items->len; ii++) {
+		ECalComponentBagItem *item = g_ptr_array_index (items, ii);
+		guint previous_span_index = item->span_index;
+
+		e_cal_component_bag_insert_item_locked (self, item);
+
+		if (item->span_index != previous_span_index &&
+		    !g_ptr_array_find (span_changed, item, NULL))
+			g_ptr_array_add (span_changed, item);
+	}
+
+	g_ptr_array_unref (items);
 }
 
 /* should hold the lock when calling this */
@@ -925,6 +1129,8 @@ e_cal_component_bag_add (ECalComponentBag *self,
  * item only if it's set (non-%NULL), otherwise it's left unchanged.
  * See e_cal_component_bag_item_set_user_data() for more information.
  *
+ * Either both @copy_user_data and @free_user_data are set, or both are %NULL.
+ *
  * Since: 3.58
  **/
 void
@@ -939,10 +1145,12 @@ e_cal_component_bag_add_with_user_data (ECalComponentBag *self,
 	GPtrArray *span_items; /* ECalComponentBagItem * */
 	GPtrArray *span_changed = NULL; /* ECalComponentBagItem * */
 	guint ii, spans_before;
+	gboolean needs_repack = FALSE;
 
 	g_return_if_fail (E_IS_CAL_COMPONENT_BAG (self));
 	g_return_if_fail (E_IS_CAL_CLIENT (client));
 	g_return_if_fail (E_IS_CAL_COMPONENT (comp));
+	g_return_if_fail (!copy_user_data == !free_user_data);
 
 	LOCK (self);
 
@@ -960,37 +1168,43 @@ e_cal_component_bag_add_with_user_data (ECalComponentBag *self,
 		if (g_set_object (&item->comp, comp))
 			item_changed = TRUE;
 
-		if (e_cal_component_bag_item_read_times (item, self->min_duration_minutes, self->timezone)) {
+		if (e_cal_component_bag_item_read_times (item, self->min_duration_minutes, self->use_whole_day, self->timezone)) {
 			gboolean can_keep = TRUE;
 
 			item_changed = TRUE;
 
-			/* check whether the `item` won't collide with any other in its current span */
-			span_items = g_ptr_array_index (self->spans, item->span_index);
+			if (!self->sort_func) {
+				/* check whether the `item` won't collide with any other in its current span */
+				span_items = g_ptr_array_index (self->spans, item->span_index);
 
-			for (ii = 0; ii < span_items->len; ii++) {
-				ECalComponentBagItem *existing = g_ptr_array_index (span_items, ii);
+				for (ii = 0; ii < span_items->len; ii++) {
+					ECalComponentBagItem *existing = g_ptr_array_index (span_items, ii);
 
-				if (existing != item &&
-				    existing->start < item->start + (item->duration_minutes * 60) &&
-				    existing->start + (existing->duration_minutes * 60) > item->start) {
-					can_keep = FALSE;
-					break;
+					if (existing != item &&
+					    existing->start < item->start + (item->duration_minutes * 60) &&
+					    existing->start + (existing->duration_minutes * 60) > item->start) {
+						can_keep = FALSE;
+						break;
+					}
 				}
-			}
 
-			if (!can_keep)
-				e_cal_component_place_item_locked (self, item, FALSE, &span_changed);
+				if (!can_keep)
+					e_cal_component_place_item_locked (self, item, FALSE, &span_changed);
+			}
 		}
 
 		/* only if the user data changes */
 		if (user_data)
 			e_cal_component_bag_item_set_user_data (item, user_data, copy_user_data, free_user_data);
 
-		if (item_changed)
+		if (item_changed) {
+			if (self->sort_func)
+				needs_repack = TRUE;
+
 			g_signal_emit (self, signals[ITEM_CHANGED], 0, item);
+		}
 	} else {
-		item = e_cal_component_bag_item_new (client, comp, self->min_duration_minutes, self->timezone);
+		item = e_cal_component_bag_item_new (client, comp, self->min_duration_minutes, self->use_whole_day, self->timezone);
 
 		e_cal_component_place_item_locked (self, item, TRUE, &span_changed);
 
@@ -999,6 +1213,16 @@ e_cal_component_bag_add_with_user_data (ECalComponentBag *self,
 		g_signal_emit (self, signals[ADDED], 0, item);
 
 		g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_N_ITEMS]);
+
+		if (self->sort_func)
+			needs_repack = TRUE;
+	}
+
+	if (needs_repack) {
+		if (!span_changed)
+			span_changed = g_ptr_array_new ();
+
+		e_cal_component_bag_repack_locked (self, span_changed);
 	}
 
 	if (self->spans->len != spans_before)
@@ -1037,7 +1261,7 @@ e_cal_component_bag_remove (ECalComponentBag *self,
 	GPtrArray *array;
 	ECalComponentBagItem *item;
 	ECalComponentBagItem lookup_item = { 0, };
-	guint ii, jj, spans_removed = 0;
+	guint ii, jj, spans_removed = 0, previous_n_spans;
 
 	g_return_if_fail (E_IS_CAL_COMPONENT_BAG (self));
 	g_return_if_fail (E_IS_CAL_CLIENT (client));
@@ -1049,6 +1273,8 @@ e_cal_component_bag_remove (ECalComponentBag *self,
 		rid = NULL;
 
 	LOCK (self);
+
+	previous_n_spans = self->spans->len;
 
 	lookup_item.client = client;
 	lookup_item.uid = (gchar *) uid;
@@ -1133,6 +1359,23 @@ e_cal_component_bag_remove (ECalComponentBag *self,
 		}
 	}
 
+	if (self->sort_func && g_hash_table_size (removed)) {
+		GPtrArray *repacked = g_ptr_array_new (); /* ECalComponentBagItem * */
+
+		e_cal_component_bag_repack_locked (self, repacked);
+
+		if (repacked->len) {
+			if (!span_changed)
+				span_changed = g_hash_table_new (g_direct_hash, g_direct_equal);
+
+			for (ii = 0; ii < repacked->len; ii++) {
+				g_hash_table_add (span_changed, g_ptr_array_index (repacked, ii));
+			}
+		}
+
+		g_ptr_array_unref (repacked);
+	}
+
 	array = e_cal_component_bag_hash_keys_to_array (removed, TRUE);
 	if (array) {
 		g_signal_emit (self, signals[REMOVED], 0, array);
@@ -1147,7 +1390,7 @@ e_cal_component_bag_remove (ECalComponentBag *self,
 		g_ptr_array_unref (array);
 	}
 
-	if (spans_removed)
+	if (self->spans->len != previous_n_spans)
 		g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_N_SPANS]);
 
 	UNLOCK (self);
@@ -1214,13 +1457,16 @@ e_cal_component_bag_rebuild (ECalComponentBag *self)
 		g_hash_table_remove_all (self->items);
 		g_ptr_array_remove_range (self->spans, 0, self->spans->len);
 
+		if (self->sort_func)
+			g_ptr_array_sort_with_data (items, e_cal_component_bag_compare_items_cb, self);
+
 		for (ii = 0; ii < items->len; ii++) {
 			ECalComponentBagItem *item = g_ptr_array_index (items, ii);
 
 			/* steal the item */
 			items->pdata[ii] = NULL;
 
-			e_cal_component_bag_item_read_times (item, self->min_duration_minutes, self->timezone);
+			e_cal_component_bag_item_read_times (item, self->min_duration_minutes, self->use_whole_day, self->timezone);
 			e_cal_component_place_item_locked (self, item, TRUE, &span_changed);
 		}
 

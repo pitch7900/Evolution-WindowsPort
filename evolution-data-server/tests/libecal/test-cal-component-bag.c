@@ -182,7 +182,7 @@ test_component_bag_item_basic (void)
 	zone = i_cal_timezone_get_utc_timezone ();
 	g_assert_nonnull (zone);
 
-	item1 = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item1 = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	g_assert_nonnull (item1);
 	g_assert_true (item1->client == client);
 	g_assert_true (item1->comp == comp);
@@ -224,7 +224,7 @@ test_component_bag_item_basic (void)
 	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", "America/New_York",
 		20250326, 120000, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, 15);
 
-	item2 = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item2 = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	g_assert_nonnull (item2);
 	g_assert_true (item2->client == client);
 	g_assert_true (item2->comp == comp);
@@ -253,27 +253,27 @@ test_component_bag_item_basic (void)
 
 	g_assert_cmpint (item2->duration_minutes, ==, 15);
 
-	changed = e_cal_component_bag_item_read_times (item2, 0, zone);
+	changed = e_cal_component_bag_item_read_times (item2, 0, FALSE, zone);
 	g_assert_false (changed);
 	g_assert_cmpint (item2->duration_minutes, ==, 15);
 
-	changed = e_cal_component_bag_item_read_times (item2, 10, zone);
+	changed = e_cal_component_bag_item_read_times (item2, 10, FALSE, zone);
 	g_assert_false (changed);
 	g_assert_cmpint (item2->duration_minutes, ==, 15);
 
-	changed = e_cal_component_bag_item_read_times (item2, 23, zone);
+	changed = e_cal_component_bag_item_read_times (item2, 23, FALSE, zone);
 	g_assert_true (changed);
 	g_assert_cmpint (item2->duration_minutes, ==, 23);
 
-	changed = e_cal_component_bag_item_read_times (item2, 21, zone);
+	changed = e_cal_component_bag_item_read_times (item2, 21, FALSE, zone);
 	g_assert_true (changed);
 	g_assert_cmpint (item2->duration_minutes, ==, 21);
 
-	changed = e_cal_component_bag_item_read_times (item2, 14, zone);
+	changed = e_cal_component_bag_item_read_times (item2, 14, FALSE, zone);
 	g_assert_true (changed);
 	g_assert_cmpint (item2->duration_minutes, ==, 15);
 
-	changed = e_cal_component_bag_item_read_times (item2, 15, zone);
+	changed = e_cal_component_bag_item_read_times (item2, 15, FALSE, zone);
 	g_assert_false (changed);
 	g_assert_cmpint (item2->duration_minutes, ==, 15);
 
@@ -298,7 +298,7 @@ test_component_bag_item_read (void)
 
 	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
 		20250326, 120000, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
-	item = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	g_assert_nonnull (item);
 	g_assert_cmpint (item->start, ==, 1742990400);
 	g_assert_cmpint (item->duration_minutes, ==, 0);
@@ -307,7 +307,7 @@ test_component_bag_item_read (void)
 
 	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
 		20250326, 120000, 20250326, 130000, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
-	item = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	g_assert_nonnull (item);
 	g_assert_cmpint (item->start, ==, 1742990400);
 	g_assert_cmpint (item->duration_minutes, ==, 60);
@@ -316,7 +316,7 @@ test_component_bag_item_read (void)
 
 	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
 		20250326, 120000, SKIP_TIME_VAL, SKIP_TIME_VAL, 20250326, 140000, SKIP_TIME_VAL);
-	item = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	g_assert_nonnull (item);
 	g_assert_cmpint (item->start, ==, 1742990400);
 	g_assert_cmpint (item->duration_minutes, ==, 120);
@@ -325,7 +325,7 @@ test_component_bag_item_read (void)
 
 	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
 		20250326, 120000, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, 130);
-	item = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	g_assert_nonnull (item);
 	g_assert_cmpint (item->start, ==, 1742990400);
 	g_assert_cmpint (item->duration_minutes, ==, 130);
@@ -334,7 +334,7 @@ test_component_bag_item_read (void)
 
 	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
 		SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
-	item = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	g_assert_nonnull (item);
 	g_assert_cmpint (item->start, ==, -1);
 	g_assert_cmpint (item->duration_minutes, ==, 0);
@@ -343,7 +343,7 @@ test_component_bag_item_read (void)
 
 	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
 		SKIP_TIME_VAL, SKIP_TIME_VAL, 20250326, 130000, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
-	item = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	g_assert_nonnull (item);
 	g_assert_cmpint (item->start, ==, -1);
 	g_assert_cmpint (item->duration_minutes, ==, 0);
@@ -352,7 +352,7 @@ test_component_bag_item_read (void)
 
 	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
 		SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, 20250326, 140000, SKIP_TIME_VAL);
-	item = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	g_assert_nonnull (item);
 	g_assert_cmpint (item->start, ==, -1);
 	g_assert_cmpint (item->duration_minutes, ==, 0);
@@ -361,7 +361,7 @@ test_component_bag_item_read (void)
 
 	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
 		SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, 130);
-	item = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	g_assert_nonnull (item);
 	g_assert_cmpint (item->start, ==, -1);
 	g_assert_cmpint (item->duration_minutes, ==, 130);
@@ -401,7 +401,7 @@ test_component_bag_item_user_data (void)
 
 	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
 		20250326, 120000, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
-	item1 = e_cal_component_bag_item_new (client, comp, 0, zone);
+	item1 = e_cal_component_bag_item_new (client, comp, 0, FALSE, zone);
 	item1->user_data = GINT_TO_POINTER (3);
 
 	item2 = e_cal_component_bag_item_copy (item1);
@@ -480,6 +480,94 @@ test_component_bag_item_user_data (void)
 	g_clear_pointer (&item1, e_cal_component_bag_item_free);
 	g_assert_cmpint (test_bag_free_user_data_counter, ==, 3);
 
+	g_clear_object (&comp);
+	g_clear_object (&client);
+}
+
+static void
+test_component_bag_item_use_whole_day (void)
+{
+	ECalClient *client;
+	ECalComponentBagItem *item;
+	ECalComponent *comp;
+	ICalTimezone *utc, *berlin;
+
+	utc = i_cal_timezone_get_utc_timezone ();
+	g_assert_nonnull (utc);
+
+	berlin = i_cal_timezone_get_builtin_timezone ("Europe/Berlin");
+	g_assert_nonnull (berlin);
+
+	client = create_client ("cl1");
+
+	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
+		20261022, SKIP_TIME_VAL, 20261023, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, utc);
+
+	g_assert_nonnull (item);
+	g_assert_cmpint (item->start, ==, 1792627200);
+	g_assert_cmpint (item->duration_minutes, ==, 24 * 60);
+	g_assert_false (e_cal_component_bag_item_read_times (item, 0, FALSE, utc));
+	g_assert_cmpint (item->start, ==, 1792627200);
+	g_assert_cmpint (item->duration_minutes, ==, 24 * 60);
+	g_assert_false (e_cal_component_bag_item_read_times (item, 0, TRUE, utc));
+	g_assert_cmpint (item->start, ==, 1792627200);
+	g_assert_cmpint (item->duration_minutes, ==, 24 * 60);
+	g_assert_true (e_cal_component_bag_item_read_times (item, 0, FALSE, berlin));
+	g_assert_cmpint (item->start, ==, 1792620000);
+	g_assert_cmpint (item->duration_minutes, ==, 24 * 60);
+	g_assert_false (e_cal_component_bag_item_read_times (item, 0, TRUE, berlin));
+	g_assert_cmpint (item->start, ==, 1792620000);
+	g_assert_cmpint (item->duration_minutes, ==, 24 * 60);
+
+	g_clear_pointer (&item, e_cal_component_bag_item_free);
+	g_clear_object (&comp);
+
+
+	comp = create_component (E_CAL_COMPONENT_EVENT, "e2", NULL, "event 2", "UTC",
+		20261022, 110000, 20261022, 112500, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, utc);
+
+	g_assert_nonnull (item);
+	g_assert_cmpint (item->start, ==, 1792666800);
+	g_assert_cmpint (item->duration_minutes, ==, 25);
+	g_assert_false (e_cal_component_bag_item_read_times (item, 0, FALSE, utc));
+	g_assert_cmpint (item->start, ==, 1792666800);
+	g_assert_cmpint (item->duration_minutes, ==, 25);
+	g_assert_true (e_cal_component_bag_item_read_times (item, 0, TRUE, utc));
+	g_assert_cmpint (item->start, ==, 1792627200);
+	g_assert_cmpint (item->duration_minutes, ==, 24 * 60);
+	g_assert_true (e_cal_component_bag_item_read_times (item, 0, FALSE, berlin));
+	g_assert_cmpint (item->start, ==, 1792666800);
+	g_assert_cmpint (item->duration_minutes, ==, 25);
+	g_assert_true (e_cal_component_bag_item_read_times (item, 0, TRUE, berlin));
+	g_assert_cmpint (item->start, ==, 1792620000);
+	g_assert_cmpint (item->duration_minutes, ==, 24 * 60);
+
+	g_clear_pointer (&item, e_cal_component_bag_item_free);
+	g_clear_object (&comp);
+
+	comp = create_component (E_CAL_COMPONENT_EVENT, "e3", NULL, "event 3", "UTC",
+		20261022, 100000, 20261023, 140000, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, utc);
+
+	g_assert_nonnull (item);
+	g_assert_cmpint (item->start, ==, 1792663200);
+	g_assert_cmpint (item->duration_minutes, ==, 28 * 60);
+	g_assert_false (e_cal_component_bag_item_read_times (item, 0, FALSE, utc));
+	g_assert_cmpint (item->start, ==, 1792663200);
+	g_assert_cmpint (item->duration_minutes, ==, 28 * 60);
+	g_assert_true (e_cal_component_bag_item_read_times (item, 0, TRUE, utc));
+	g_assert_cmpint (item->start, ==, 1792627200);
+	g_assert_cmpint (item->duration_minutes, ==, 48 * 60);
+	g_assert_true (e_cal_component_bag_item_read_times (item, 0, FALSE, berlin));
+	g_assert_cmpint (item->start, ==, 1792663200);
+	g_assert_cmpint (item->duration_minutes, ==, 28 * 60);
+	g_assert_true (e_cal_component_bag_item_read_times (item, 0, TRUE, berlin));
+	g_assert_cmpint (item->start, ==, 1792620000);
+	g_assert_cmpint (item->duration_minutes, ==, 48 * 60);
+
+	g_clear_pointer (&item, e_cal_component_bag_item_free);
 	g_clear_object (&comp);
 	g_clear_object (&client);
 }
@@ -1832,6 +1920,37 @@ test_component_bag_changes (void)
 }
 
 static void
+test_component_bag_user_data_funcs (void)
+{
+	ECalClient *client;
+	ECalComponent *comp;
+	ECalComponentBag *bag;
+	ECalComponentBagItem *item;
+
+	client = create_client ("cl1");
+	comp = create_component (E_CAL_COMPONENT_EVENT, "e1", NULL, "event 1", NULL,
+		20250326, 120000, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
+	item = e_cal_component_bag_item_new (client, comp, 0, FALSE, NULL);
+	bag = e_cal_component_bag_new ();
+
+	/* the copy and free functions are both set or both unset */
+	g_test_expect_message ("libecal", G_LOG_LEVEL_CRITICAL, "*!copy_user_data == !free_user_data*");
+	e_cal_component_bag_item_set_user_data (item, NULL, NULL, test_bag_free_user_data);
+	g_test_assert_expected_messages ();
+	g_assert_null (item->free_user_data);
+
+	g_test_expect_message ("libecal", G_LOG_LEVEL_CRITICAL, "*!copy_user_data == !free_user_data*");
+	e_cal_component_bag_add_with_user_data (bag, client, comp, NULL, test_bag_copy_user_data, NULL);
+	g_test_assert_expected_messages ();
+	g_assert_cmpint (e_cal_component_bag_get_n_items (bag), ==, 0);
+
+	g_clear_object (&bag);
+	g_clear_pointer (&item, e_cal_component_bag_item_free);
+	g_clear_object (&comp);
+	g_clear_object (&client);
+}
+
+static void
 test_component_bag_rebuild (void)
 {
 	CheckData ck_data;
@@ -2100,6 +2219,406 @@ test_component_bag_rebuild (void)
 	g_clear_object (&client);
 }
 
+static void
+test_component_bag_use_whole_day (void)
+{
+	struct _comps {
+		const gchar *uid;
+		guint start_date;
+		guint start_time;
+		guint end_date;
+		guint end_time;
+		ECalComponent *comp;
+	} comps[] = {
+		/* 10:00 15 30 45 11 15 30
+		   AAAAAAAA     CCCCCCCC
+			BBBBBBBBBBB   EEE
+		 DDDDDDDDDDDDDDDDDDDDDDDDDDDD
+		*/
+		{ "A", 20261022, 100000, 20261022, 101500, NULL },
+		{ "B", 20261022, 101000, 20261022, 110000, NULL },
+		{ "C", 20261022, 104500, 20261022, 112000, NULL },
+		{ "D", 20261022, SKIP_TIME_VAL, 20261023, SKIP_TIME_VAL, NULL },
+		{ "E", 20261022, 111500, 20261022, 113000, NULL }
+	};
+	ECalClient *client;
+	ECalComponentBag *bag;
+	ECalComponentBagItem *item;
+	ICalTimezone *utc;
+	const GPtrArray *span;
+	guint ii;
+
+	utc = i_cal_timezone_get_utc_timezone ();
+	g_assert_nonnull (utc);
+
+	client = create_client ("cl1");
+	bag = e_cal_component_bag_new ();
+
+	e_cal_component_bag_set_timezone (bag, utc);
+
+	for (ii = 0; ii < G_N_ELEMENTS (comps); ii++) {
+		comps[ii].comp = create_component (E_CAL_COMPONENT_EVENT, comps[ii].uid, NULL, comps[ii].uid, "UTC",
+			comps[ii].start_date, comps[ii].start_time, comps[ii].end_date, comps[ii].end_time,
+			SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
+		g_assert_nonnull (comps[ii].comp);
+		e_cal_component_bag_add (bag, client, comps[ii].comp);
+	}
+
+	g_assert_cmpuint (e_cal_component_bag_get_n_items (bag), ==, G_N_ELEMENTS (comps));
+	g_assert_cmpuint (e_cal_component_bag_get_n_spans (bag), ==, 3);
+
+	span = e_cal_component_bag_get_span (bag, 0);
+	g_assert_cmpuint (span->len, ==, 2);
+	item = g_ptr_array_index (span, 0);
+	g_assert_cmpstr (item->uid, ==, "A");
+	item = g_ptr_array_index (span, 1);
+	g_assert_cmpstr (item->uid, ==, "C");
+
+	span = e_cal_component_bag_get_span (bag, 1);
+	g_assert_cmpuint (span->len, ==, 2);
+	item = g_ptr_array_index (span, 0);
+	g_assert_cmpstr (item->uid, ==, "B");
+	item = g_ptr_array_index (span, 1);
+	g_assert_cmpstr (item->uid, ==, "E");
+
+	span = e_cal_component_bag_get_span (bag, 2);
+	g_assert_cmpuint (span->len, ==, 1);
+	item = g_ptr_array_index (span, 0);
+	g_assert_cmpstr (item->uid, ==, "D");
+
+	e_cal_component_bag_set_use_whole_day (bag, TRUE);
+	e_cal_component_bag_rebuild (bag);
+
+	g_assert_cmpuint (e_cal_component_bag_get_n_items (bag), ==, G_N_ELEMENTS (comps));
+	g_assert_cmpuint (e_cal_component_bag_get_n_spans (bag), ==, G_N_ELEMENTS (comps));
+
+	for (ii = 0; ii < G_N_ELEMENTS (comps); ii++) {
+		g_clear_object (&comps[ii].comp);
+	}
+
+	g_clear_object (&bag);
+	g_clear_object (&client);
+}
+
+typedef struct _SpanChangedData {
+	guint called;
+	guint n_items;
+} SpanChangedData;
+
+static void
+test_bag_span_changed_cb (ECalComponentBag *bag,
+			  GPtrArray *items,
+			  gpointer user_data)
+{
+	SpanChangedData *data = user_data;
+
+	data->called++;
+	data->n_items += items->len;
+}
+
+static time_t
+test_bag_item_get_real_start (ECalComponentBagItem *item,
+			      ICalTimezone *zone)
+{
+	ICalComponent *icomp;
+	time_t start;
+
+	icomp = e_cal_component_get_icalcomponent (item->comp);
+	start = e_cal_util_comp_time_to_zone (icomp, I_CAL_DTSTART_PROPERTY, zone, NULL,
+		E_TIMEZONE_CACHE (item->client), NULL);
+
+	if (start <= (time_t) 0)
+		start = 0;
+
+	return start;
+}
+
+static gint
+test_bag_compare_by_real_start (ECalComponentBagItem *item_a,
+				ECalComponentBagItem *item_b,
+				gpointer user_data)
+{
+	ICalTimezone *zone = user_data;
+	time_t start_a, start_b;
+
+	start_a = test_bag_item_get_real_start (item_a, zone);
+	start_b = test_bag_item_get_real_start (item_b, zone);
+
+	if (start_a != start_b)
+		return start_a < start_b ? -1 : 1;
+
+	return g_strcmp0 (item_a->uid, item_b->uid);
+}
+
+static void
+test_bag_check_span (ECalComponentBag *bag,
+		     guint span_index,
+		     const gchar * const *uids) /* NULL-terminated */
+{
+	const GPtrArray *span;
+	guint ii;
+
+	span = e_cal_component_bag_get_span (bag, span_index);
+	g_assert_nonnull (span);
+
+	for (ii = 0; uids[ii]; ii++) {
+		ECalComponentBagItem *item;
+
+		g_assert_cmpuint (ii, <, span->len);
+
+		item = g_ptr_array_index (span, ii);
+		g_assert_cmpstr (item->uid, ==, uids[ii]);
+		g_assert_cmpuint (item->span_index, ==, span_index);
+	}
+
+	g_assert_cmpuint (span->len, ==, ii);
+}
+
+static void
+test_component_bag_sort_func (void)
+{
+	static const gchar * const expected_spans[][2] = {
+		{ "A", NULL },
+		{ "B", NULL },
+		{ "C", NULL }
+	};
+	struct _comps {
+		const gchar *uid;
+		guint start_time;
+		guint end_time;
+		ECalComponent *comp;
+	} comps[] = {
+		/* added in a reverse order on purpose */
+		{ "C", 102000, 112000, NULL },
+		{ "B", 101000, 111000, NULL },
+		{ "A", 100000, 110000, NULL }
+	};
+	ECalClient *client;
+	ECalComponentBag *bag, *bag2;
+	ICalTimezone *utc;
+	guint ii;
+
+	utc = i_cal_timezone_get_utc_timezone ();
+	g_assert_nonnull (utc);
+
+	client = create_client ("cl1");
+	bag = e_cal_component_bag_new ();
+
+	e_cal_component_bag_set_timezone (bag, utc);
+	e_cal_component_bag_set_sort_func (bag, test_bag_compare_by_real_start, utc, NULL);
+
+	for (ii = 0; ii < G_N_ELEMENTS (comps); ii++) {
+		comps[ii].comp = create_component (E_CAL_COMPONENT_EVENT, comps[ii].uid, NULL, comps[ii].uid, "UTC",
+			20261022, comps[ii].start_time, 20261022, comps[ii].end_time,
+			SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
+		g_assert_nonnull (comps[ii].comp);
+		e_cal_component_bag_add (bag, client, comps[ii].comp);
+	}
+
+	g_assert_cmpuint (e_cal_component_bag_get_n_items (bag), ==, G_N_ELEMENTS (comps));
+	g_assert_cmpuint (e_cal_component_bag_get_n_spans (bag), ==, G_N_ELEMENTS (expected_spans));
+
+	for (ii = 0; ii < G_N_ELEMENTS (expected_spans); ii++) {
+		test_bag_check_span (bag, ii, expected_spans[ii]);
+	}
+
+	/* setting the sort func re-packs the already stored items */
+	bag2 = e_cal_component_bag_new ();
+	e_cal_component_bag_set_timezone (bag2, utc);
+
+	for (ii = 0; ii < G_N_ELEMENTS (comps); ii++) {
+		e_cal_component_bag_add (bag2, client, comps[ii].comp);
+	}
+
+	g_assert_cmpuint (e_cal_component_bag_get_n_spans (bag2), ==, G_N_ELEMENTS (expected_spans));
+	test_bag_check_span (bag2, 0, (const gchar *[]) { "C", NULL });
+	test_bag_check_span (bag2, 1, (const gchar *[]) { "B", NULL });
+	test_bag_check_span (bag2, 2, (const gchar *[]) { "A", NULL });
+
+	e_cal_component_bag_set_sort_func (bag2, test_bag_compare_by_real_start, utc, NULL);
+
+	g_assert_cmpuint (e_cal_component_bag_get_n_spans (bag2), ==, G_N_ELEMENTS (expected_spans));
+
+	for (ii = 0; ii < G_N_ELEMENTS (expected_spans); ii++) {
+		test_bag_check_span (bag2, ii, expected_spans[ii]);
+	}
+
+	/* replacing the sort func frees the user data of the previous one */
+	test_bag_free_user_data_counter = 0;
+	e_cal_component_bag_set_sort_func (bag2, NULL, GINT_TO_POINTER (1), test_bag_free_user_data);
+	g_assert_cmpuint (test_bag_free_user_data_counter, ==, 0);
+	e_cal_component_bag_set_sort_func (bag2, NULL, GINT_TO_POINTER (2), test_bag_free_user_data);
+	g_assert_cmpuint (test_bag_free_user_data_counter, ==, 1);
+
+	g_clear_object (&bag2);
+	g_assert_cmpuint (test_bag_free_user_data_counter, ==, 2);
+
+	g_clear_object (&bag);
+
+	for (ii = 0; ii < G_N_ELEMENTS (comps); ii++) {
+		g_clear_object (&comps[ii].comp);
+	}
+
+	g_clear_object (&client);
+}
+
+static void
+test_component_bag_sort_func_whole_day (void)
+{
+	static const gchar * const expected_spans[][3] = {
+		{ "X", "Y", NULL },
+		{ "Z", NULL }
+	};
+	struct _comps {
+		const gchar *uid;
+		guint start_date;
+		guint start_time;
+		guint end_date;
+		guint end_time;
+		ECalComponent *comp;
+	} comps[] = {
+		/* the timed event is added as the first one, but the all-day
+		   event of the same day has to be placed before it */
+		{ "Z", 20261022, 90000, 20261022, 95500, NULL },
+		{ "X", 20261021, SKIP_TIME_VAL, 20261022, SKIP_TIME_VAL, NULL },
+		{ "Y", 20261022, SKIP_TIME_VAL, 20261023, SKIP_TIME_VAL, NULL }
+	};
+	ECalClient *client;
+	ECalComponentBag *bag;
+	ICalTimezone *utc;
+	guint ii;
+
+	utc = i_cal_timezone_get_utc_timezone ();
+	g_assert_nonnull (utc);
+
+	client = create_client ("cl1");
+	bag = e_cal_component_bag_new ();
+
+	e_cal_component_bag_set_timezone (bag, utc);
+	e_cal_component_bag_set_use_whole_day (bag, TRUE);
+	e_cal_component_bag_set_sort_func (bag, test_bag_compare_by_real_start, utc, NULL);
+
+	for (ii = 0; ii < G_N_ELEMENTS (comps); ii++) {
+		comps[ii].comp = create_component (E_CAL_COMPONENT_EVENT, comps[ii].uid, NULL, comps[ii].uid, "UTC",
+			comps[ii].start_date, comps[ii].start_time, comps[ii].end_date, comps[ii].end_time,
+			SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
+		g_assert_nonnull (comps[ii].comp);
+		e_cal_component_bag_add (bag, client, comps[ii].comp);
+	}
+
+	g_assert_cmpuint (e_cal_component_bag_get_n_items (bag), ==, G_N_ELEMENTS (comps));
+	g_assert_cmpuint (e_cal_component_bag_get_n_spans (bag), ==, G_N_ELEMENTS (expected_spans));
+
+	for (ii = 0; ii < G_N_ELEMENTS (expected_spans); ii++) {
+		test_bag_check_span (bag, ii, expected_spans[ii]);
+	}
+
+	g_clear_object (&bag);
+
+	for (ii = 0; ii < G_N_ELEMENTS (comps); ii++) {
+		g_clear_object (&comps[ii].comp);
+	}
+
+	g_clear_object (&client);
+}
+
+static void
+test_component_bag_sort_func_changes (void)
+{
+	static const gchar * const expected_spans[][2] = {
+		{ "A", NULL },
+		{ "B", NULL },
+		{ "C", NULL }
+	};
+	struct _comps {
+		const gchar *uid;
+		guint start_time;
+		guint end_time;
+		ECalComponent *comp;
+	} comps[] = {
+		{ "B", 90000, 100000, NULL },
+		{ "A", 90000, 100000, NULL },
+		{ "C", 90000, 100000, NULL }
+	};
+	SpanChangedData span_data;
+	ECalClient *client;
+	ECalComponentBag *bag;
+	ECalComponent *comp_c;
+	ICalTimezone *utc;
+	guint ii;
+
+	utc = i_cal_timezone_get_utc_timezone ();
+	g_assert_nonnull (utc);
+
+	client = create_client ("cl1");
+	bag = e_cal_component_bag_new ();
+
+	e_cal_component_bag_set_timezone (bag, utc);
+	e_cal_component_bag_set_sort_func (bag, test_bag_compare_by_real_start, utc, NULL);
+
+	memset (&span_data, 0, sizeof (SpanChangedData));
+	g_signal_connect (bag, "span-changed", G_CALLBACK (test_bag_span_changed_cb), &span_data);
+
+	for (ii = 0; ii < G_N_ELEMENTS (comps); ii++) {
+		comps[ii].comp = create_component (E_CAL_COMPONENT_EVENT, comps[ii].uid, NULL, comps[ii].uid, "UTC",
+			20261022, comps[ii].start_time, 20261022, comps[ii].end_time,
+			SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
+		g_assert_nonnull (comps[ii].comp);
+		e_cal_component_bag_add (bag, client, comps[ii].comp);
+	}
+
+	g_assert_cmpuint (e_cal_component_bag_get_n_spans (bag), ==, G_N_ELEMENTS (expected_spans));
+
+	for (ii = 0; ii < G_N_ELEMENTS (expected_spans); ii++) {
+		test_bag_check_span (bag, ii, expected_spans[ii]);
+	}
+
+	/* rebuild keeps the order */
+	memset (&span_data, 0, sizeof (SpanChangedData));
+	e_cal_component_bag_rebuild (bag);
+
+	g_assert_cmpuint (span_data.called, ==, 0);
+	g_assert_cmpuint (span_data.n_items, ==, 0);
+
+	for (ii = 0; ii < G_N_ELEMENTS (expected_spans); ii++) {
+		test_bag_check_span (bag, ii, expected_spans[ii]);
+	}
+
+	/* removing the first item re-packs the rest and notifies about it */
+	memset (&span_data, 0, sizeof (SpanChangedData));
+	e_cal_component_bag_remove (bag, client, "A", NULL);
+
+	g_assert_cmpuint (span_data.called, ==, 1);
+	g_assert_cmpuint (span_data.n_items, ==, 2);
+	g_assert_cmpuint (e_cal_component_bag_get_n_spans (bag), ==, 2);
+	test_bag_check_span (bag, 0, (const gchar *[]) { "B", NULL });
+	test_bag_check_span (bag, 1, (const gchar *[]) { "C", NULL });
+
+	/* changing the time of an item re-packs and notifies about it */
+	comp_c = create_component (E_CAL_COMPONENT_EVENT, "C", NULL, "C", "UTC",
+		20261022, 80000, 20261022, 93000,
+		SKIP_TIME_VAL, SKIP_TIME_VAL, SKIP_TIME_VAL);
+	g_assert_nonnull (comp_c);
+
+	memset (&span_data, 0, sizeof (SpanChangedData));
+	e_cal_component_bag_add (bag, client, comp_c);
+
+	g_assert_cmpuint (span_data.called, ==, 1);
+	g_assert_cmpuint (span_data.n_items, ==, 2);
+	g_assert_cmpuint (e_cal_component_bag_get_n_spans (bag), ==, 2);
+	test_bag_check_span (bag, 0, (const gchar *[]) { "C", NULL });
+	test_bag_check_span (bag, 1, (const gchar *[]) { "B", NULL });
+
+	g_clear_object (&comp_c);
+	g_clear_object (&bag);
+
+	for (ii = 0; ii < G_N_ELEMENTS (comps); ii++) {
+		g_clear_object (&comps[ii].comp);
+	}
+
+	g_clear_object (&client);
+}
+
 gint
 main (gint argc,
       gchar **argv)
@@ -2110,11 +2629,17 @@ main (gint argc,
 	g_test_add_func ("/ECalComponentBagItem/Basic", test_component_bag_item_basic);
 	g_test_add_func ("/ECalComponentBagItem/Read", test_component_bag_item_read);
 	g_test_add_func ("/ECalComponentBagItem/UserData", test_component_bag_item_user_data);
+	g_test_add_func ("/ECalComponentBagItem/UseWholeDay", test_component_bag_item_use_whole_day);
 	g_test_add_func ("/ECalComponentBag/Create", test_component_bag_create);
 	g_test_add_func ("/ECalComponentBag/Basic", test_component_bag_basic);
 	g_test_add_func ("/ECalComponentBag/RecurrenceId", test_component_bag_recurrence_id);
 	g_test_add_func ("/ECalComponentBag/Changes", test_component_bag_changes);
 	g_test_add_func ("/ECalComponentBag/Rebuild", test_component_bag_rebuild);
+	g_test_add_func ("/ECalComponentBag/UserDataFuncs", test_component_bag_user_data_funcs);
+	g_test_add_func ("/ECalComponentBag/UseWholeDay", test_component_bag_use_whole_day);
+	g_test_add_func ("/ECalComponentBag/SortFunc", test_component_bag_sort_func);
+	g_test_add_func ("/ECalComponentBag/SortFunc/WholeDay", test_component_bag_sort_func_whole_day);
+	g_test_add_func ("/ECalComponentBag/SortFunc/Changes", test_component_bag_sort_func_changes);
 
 	return e_test_server_utils_run (argc, argv);
 }

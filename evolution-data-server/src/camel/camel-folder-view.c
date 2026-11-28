@@ -496,6 +496,13 @@ folder_view_prune_phantom_roots (ViewBuildCtx *ctx,
 }
 #pragma GCC diagnostic pop
 
+static gboolean
+threading_is_flat (CamelFolderViewThreading threading)
+{
+	return threading == CAMEL_FOLDER_VIEW_THREADING_FLAT ||
+		threading == CAMEL_FOLDER_VIEW_THREADING_FLAT_ROOT_LATEST;
+}
+
 static void
 folder_view_thread_node_by_refs (CamelFolderView *self,
                                  ViewBuildCtx *ctx,
@@ -504,117 +511,49 @@ folder_view_thread_node_by_refs (CamelFolderView *self,
                                  gboolean create_placeholders)
 {
 	CamelSummaryMessageID mid_val;
+	ViewRow *child = row, *cc;
 	guint jj;
 
 	if (self->threading == CAMEL_FOLDER_VIEW_THREADING_NONE || !references || references->len == 0)
 		return;
 
-	if (self->threading == CAMEL_FOLDER_VIEW_THREADING_FLAT) {
-		ViewRow *thread_root = NULL, *cc;
+	if (create_placeholders) {
+		for (jj = 0; jj < references->len; jj++) {
+			gboolean found = FALSE;
 
+			mid_val.id.id = g_array_index (references, guint64, jj);
+			if (!mid_val.id.id)
+				continue;
+
+			cc = g_hash_table_lookup (ctx->id_table, &mid_val);
+			if (cc == NULL) {
+				cc = camel_memchunk_alloc0 (ctx->node_chunks);
+				cc->view = self;
+				cc->expanded = self->default_expanded;
+				cc->id_table_key.id.id = mid_val.id.id;
+				cc->has_id_table_key = TRUE;
+				g_hash_table_insert (ctx->id_table, &cc->id_table_key, cc);
+			} else {
+				found = TRUE;
+			}
+
+			if (cc != child) {
+				view_row_parent_child (cc, child);
+				if (found)
+					break;
+			}
+			child = cc;
+		}
+	} else {
 		for (jj = 0; jj < references->len; jj++) {
 			mid_val.id.id = g_array_index (references, guint64, jj);
 			if (!mid_val.id.id)
 				continue;
 
 			cc = g_hash_table_lookup (ctx->id_table, &mid_val);
-			if (cc) {
-				while (cc->parent) {
-					cc = cc->parent;
-				}
-				thread_root = cc;
+			if (cc && cc != row) {
+				view_row_parent_child (cc, row);
 				break;
-			}
-		}
-
-		if (create_placeholders) {
-			for (jj = 0; jj < references->len; jj++) {
-				mid_val.id.id = g_array_index (references, guint64, jj);
-				if (!mid_val.id.id)
-					continue;
-
-				cc = g_hash_table_lookup (ctx->id_table, &mid_val);
-				if (!cc) {
-					cc = camel_memchunk_alloc0 (ctx->node_chunks);
-					cc->view = self;
-					cc->expanded = self->default_expanded;
-					cc->id_table_key.id.id = mid_val.id.id;
-					cc->has_id_table_key = TRUE;
-					g_hash_table_insert (ctx->id_table, &cc->id_table_key, cc);
-
-					if (thread_root)
-						view_row_parent_child (thread_root, cc);
-					else
-						thread_root = cc;
-				} else {
-					ViewRow *rr = cc;
-
-					while (rr->parent) {
-						rr = rr->parent;
-					}
-
-					if (!thread_root) {
-						thread_root = rr;
-					} else if (rr != thread_root) {
-						ViewRow *ch = rr->child;
-
-						rr->child = NULL;
-						while (ch) {
-							ViewRow *nx = ch->next;
-							ch->next = NULL;
-							ch->parent = NULL;
-							view_row_parent_child (thread_root, ch);
-							ch = nx;
-						}
-						view_row_parent_child (thread_root, rr);
-					}
-				}
-			}
-		}
-
-		if (thread_root && thread_root != row)
-			view_row_parent_child (thread_root, row);
-	} else {
-		ViewRow *child = row, *cc;
-
-		if (create_placeholders) {
-			for (jj = 0; jj < references->len; jj++) {
-				gboolean found = FALSE;
-
-				mid_val.id.id = g_array_index (references, guint64, jj);
-				if (!mid_val.id.id)
-					continue;
-
-				cc = g_hash_table_lookup (ctx->id_table, &mid_val);
-				if (cc == NULL) {
-					cc = camel_memchunk_alloc0 (ctx->node_chunks);
-					cc->view = self;
-					cc->expanded = self->default_expanded;
-					cc->id_table_key.id.id = mid_val.id.id;
-					cc->has_id_table_key = TRUE;
-					g_hash_table_insert (ctx->id_table, &cc->id_table_key, cc);
-				} else {
-					found = TRUE;
-				}
-
-				if (cc != child) {
-					view_row_parent_child (cc, child);
-					if (found)
-						break;
-				}
-				child = cc;
-			}
-		} else {
-			for (jj = 0; jj < references->len; jj++) {
-				mid_val.id.id = g_array_index (references, guint64, jj);
-				if (!mid_val.id.id)
-					continue;
-
-				cc = g_hash_table_lookup (ctx->id_table, &mid_val);
-				if (cc && cc != row) {
-					view_row_parent_child (cc, row);
-					break;
-				}
 			}
 		}
 	}
@@ -965,6 +904,48 @@ compute_thread_latest_dates (ViewRow *roots,
 	}
 
 	return TRUE;
+}
+
+static void
+view_row_swap_message_infos (GHashTable *uid_to_node,
+                             ViewRow *left,
+                             ViewRow *right)
+{
+	CamelMessageInfo *left_info, *right_info;
+	GArray *left_references, *right_references;
+	const gchar *left_uid, *right_uid;
+	gint64 left_sort_date, right_sort_date;
+	guint left_order, right_order;
+
+	left_info = left->info;
+	right_info = right->info;
+	left_references = left->references;
+	right_references = right->references;
+	left_sort_date = left->sort_date;
+	right_sort_date = right->sort_date;
+	left_order = left->order;
+	right_order = right->order;
+
+	left_uid = camel_message_info_get_uid (left_info);
+	right_uid = camel_message_info_get_uid (right_info);
+
+	g_hash_table_remove (uid_to_node, left_uid);
+	g_hash_table_remove (uid_to_node, right_uid);
+
+	left->info = right_info;
+	left->references = right_references;
+	left->sort_date = right_sort_date;
+	left->order = right_order;
+	right->info = left_info;
+	right->references = left_references;
+	right->sort_date = left_sort_date;
+	right->order = left_order;
+
+	view_row_clear_derived_cache (left);
+	view_row_clear_derived_cache (right);
+
+	g_hash_table_insert (uid_to_node, (gpointer) left_uid, right);
+	g_hash_table_insert (uid_to_node, (gpointer) right_uid, left);
 }
 
 static gint
@@ -2511,6 +2492,45 @@ folder_view_clear_root_subjects (ViewRow *row)
 	}
 }
 
+static void
+folder_view_flatten_thread_children (ViewRow *root,
+                                     ViewRow *child,
+                                     ViewRow **latest)
+{
+	ViewRow *next;
+
+	while (child) {
+		next = child->next;
+
+		folder_view_flatten_thread_children (root, child->child, latest);
+
+		if (child->sort_date > (*latest)->sort_date)
+			*latest = child;
+
+		view_row_parent_child (root, child);
+
+		child = next;
+	}
+}
+
+static void
+folder_view_flatten_thread_roots (CamelFolderView *self,
+                                  ViewBuildCtx *ctx,
+                                  ViewRow *head)
+{
+	ViewRow *cc;
+
+	for (cc = head; cc; cc = cc->next) {
+		ViewRow *latest = cc;
+
+		folder_view_flatten_thread_children (cc, cc->child, &latest);
+
+		if (self->threading == CAMEL_FOLDER_VIEW_THREADING_FLAT_ROOT_LATEST &&
+		    latest != cc)
+			view_row_swap_message_infos (ctx->uid_to_node, cc, latest);
+	}
+}
+
 static gboolean
 thread_items (CamelFolderView *self,
               ViewBuildCtx *ctx,
@@ -2589,6 +2609,9 @@ thread_items (CamelFolderView *self,
 
 	if (success)
 		success = folder_view_prune_phantom_roots (ctx, &head, cancellable, error);
+
+	if (success && threading_is_flat (self->threading))
+		folder_view_flatten_thread_roots (self, ctx, head);
 
 	if (success)
 		folder_view_clear_root_subjects (head);
@@ -4314,7 +4337,7 @@ folder_view_threaded_change_needs_rebuild (CamelFolderView *self,
 		if (!folder_view_message_hidden_by_flags (self, row->info))
 			continue;
 
-		is_flat_child = self->threading == CAMEL_FOLDER_VIEW_THREADING_FLAT &&
+		is_flat_child = threading_is_flat (self->threading) &&
 			row->parent != NULL && !row->parent->is_group;
 
 		if (!is_flat_child)
@@ -5475,7 +5498,7 @@ camel_folder_view_get_depth (CamelFolderView *self,
 
 	row = g_hash_table_lookup (self->current_gen->uid_to_node, uid);
 
-	if (self->threading == CAMEL_FOLDER_VIEW_THREADING_FLAT)
+	if (threading_is_flat (self->threading))
 		return (row && row->parent) ? 1 : 0;
 
 	if (self->threading == CAMEL_FOLDER_VIEW_THREADING_COMPRESSED)
@@ -5509,7 +5532,7 @@ camel_folder_view_is_expandable (CamelFolderView *self,
 	if (!row || !row->child)
 		return FALSE;
 
-	if (self->threading == CAMEL_FOLDER_VIEW_THREADING_FLAT)
+	if (threading_is_flat (self->threading))
 		return row->parent == NULL;
 
 	return TRUE;

@@ -33,6 +33,7 @@
 
 #define EWS_RETRY_IO_ERROR_SECONDS 3
 #define EWS_RETRY_AUTH_ERROR_SECONDS 0.1
+#define EWS_SERVER_BUSY_MAX_RETRIES 5
 
 #define QUEUE_LOCK(x) (g_rec_mutex_lock(&(x)->priv->queue_lock))
 #define QUEUE_UNLOCK(x) (g_rec_mutex_unlock(&(x)->priv->queue_lock))
@@ -380,6 +381,7 @@ e_ews_connection_process_request_run_cb (gpointer user_data)
 static ESoapResponse *
 e_ews_connection_process_request_sync (EEwsConnection *cnc,
 				       ESoapRequest *request,
+				       gboolean use_new_connection,
 				       SoupMessage **out_message,
 				       gchar **out_certificate_pem,
 				       GTlsCertificateFlags *out_certificate_errors,
@@ -421,6 +423,9 @@ e_ews_connection_process_request_sync (EEwsConnection *cnc,
 
 	if (!pd.message)
 		return NULL;
+
+	if (use_new_connection)
+		soup_message_add_flags (pd.message, SOUP_MESSAGE_NEW_CONNECTION);
 
 	e_ews_connection_maybe_prepare_message_for_testing_sources (cnc, pd.message);
 
@@ -588,6 +593,43 @@ e_ews_connection_handle_backoff_policy (EEwsConnection *cnc,
 	return repeat;
 }
 
+static gboolean
+e_ews_connection_handle_http_error_backoff (EEwsConnection *cnc,
+					    SoupMessage *message,
+					    GCancellable *cancellable,
+					    GError **error)
+{
+	ESoapResponse *response;
+	GByteArray *bytes;
+	GError *local_error = NULL;
+	gboolean repeat;
+
+	if (!message || !error || !*error ||
+	    !g_error_matches (*error, EWS_CONNECTION_ERROR, EWS_CONNECTION_ERROR_SERVERBUSY))
+		return FALSE;
+
+	bytes = e_soup_session_util_get_message_bytes (message);
+	if (!bytes || !bytes->len)
+		return FALSE;
+
+	response = e_soap_response_new_from_string ((const gchar *) bytes->data, bytes->len);
+	if (!response)
+		return FALSE;
+
+	repeat = e_ews_connection_handle_backoff_policy (cnc, response, cancellable, &local_error);
+
+	g_object_unref (response);
+
+	if (local_error) {
+		g_clear_error (error);
+		g_propagate_error (error, local_error);
+	} else if (repeat) {
+		g_clear_error (error);
+	}
+
+	return repeat;
+}
+
 static ESoapResponse *
 e_ews_connection_send_request_sync (EEwsConnection *cnc,
 				    ESoapRequest *request,
@@ -599,7 +641,9 @@ e_ews_connection_send_request_sync (EEwsConnection *cnc,
 	gchar *certificate_pem = NULL;
 	GTlsCertificateFlags certificate_errors = 0;
 	gboolean retrying_after_io_error = FALSE;
+	gboolean use_new_connection = FALSE;
 	gboolean repeat = TRUE;
+	guint server_busy_retries = 0;
 	GError *local_error = NULL;
 
 	while (repeat) {
@@ -609,7 +653,7 @@ e_ews_connection_send_request_sync (EEwsConnection *cnc,
 
 		g_clear_error (&local_error);
 
-		response = e_ews_connection_process_request_sync (cnc, request, &message, &certificate_pem, &certificate_errors, &repeat, cancellable, &local_error);
+		response = e_ews_connection_process_request_sync (cnc, request, use_new_connection, &message, &certificate_pem, &certificate_errors, &repeat, cancellable, &local_error);
 
 		g_mutex_lock (&cnc->priv->property_lock);
 		g_clear_pointer (&cnc->priv->ssl_certificate_pem, g_free);
@@ -631,6 +675,8 @@ e_ews_connection_send_request_sync (EEwsConnection *cnc,
 					e_ews_connection_wait_ms (EWS_RETRY_AUTH_ERROR_SECONDS * 1000, cancellable);
 
 					retrying_after_io_error = TRUE;
+					/* the pooled connections can be refused the same way */
+					use_new_connection = TRUE;
 					repeat = !g_cancellable_set_error_if_cancelled (cancellable, &local_error2);
 				} else {
 					if (soup_message_get_response_headers (message)) {
@@ -700,6 +746,13 @@ e_ews_connection_send_request_sync (EEwsConnection *cnc,
 		if (local_error2) {
 			g_clear_error (&local_error);
 			local_error = local_error2;
+		}
+
+		if (!repeat && !response && local_error && server_busy_retries < EWS_SERVER_BUSY_MAX_RETRIES &&
+		    e_ews_connection_get_backoff_enabled (cnc)) {
+			repeat = e_ews_connection_handle_http_error_backoff (cnc, message, cancellable, &local_error);
+			if (repeat)
+				server_busy_retries++;
 		}
 
 		if (!local_error && response && !repeat) {
@@ -1964,6 +2017,7 @@ e_ews_connection_try_credentials_sync (EEwsConnection *cnc,
 	ESourceAuthenticationResult result;
 	ESource *source;
 	gboolean de_set_source;
+	gboolean has_password, keep_credentials;
 	EwsFolderId *fid = NULL;
 	GSList *ids = NULL;
 	GError *local_error = NULL;
@@ -1974,7 +2028,16 @@ e_ews_connection_try_credentials_sync (EEwsConnection *cnc,
 	   make sure only one try_credentials() is running at a single time */
 	g_mutex_lock (&cnc->priv->try_credentials_lock);
 
-	e_ews_connection_update_credentials (cnc, credentials);
+	has_password = credentials && e_named_parameters_exists (credentials, E_SOURCE_CREDENTIAL_PASSWORD);
+
+	/* do not drop the password set by another source sharing the connection */
+	g_mutex_lock (&cnc->priv->property_lock);
+	keep_credentials = !has_password && cnc->priv->credentials &&
+		e_named_parameters_exists (cnc->priv->credentials, E_SOURCE_CREDENTIAL_PASSWORD);
+	g_mutex_unlock (&cnc->priv->property_lock);
+
+	if (!keep_credentials)
+		e_ews_connection_update_credentials (cnc, credentials);
 
 	fid = g_new0 (EwsFolderId, 1);
 	fid->id = g_strdup ("inbox");
@@ -2011,7 +2074,7 @@ e_ews_connection_try_credentials_sync (EEwsConnection *cnc,
 
 		auth_failed = g_error_matches (local_error, EWS_CONNECTION_ERROR, EWS_CONNECTION_ERROR_AUTHENTICATION_FAILED);
 		if (!auth_failed && g_error_matches (local_error, E_SOUP_SESSION_ERROR, SOUP_STATUS_FORBIDDEN) &&
-		    (!credentials || !e_named_parameters_exists (credentials, E_SOURCE_CREDENTIAL_PASSWORD)))
+		    !has_password && !keep_credentials)
 			auth_failed = TRUE;
 
 		if (auth_failed) {
@@ -2019,7 +2082,7 @@ e_ews_connection_try_credentials_sync (EEwsConnection *cnc,
 
 			if (camel_ews_settings_get_auth_mechanism (cnc->priv->settings) != EWS_AUTH_TYPE_GSSAPI &&
 			    camel_ews_settings_get_auth_mechanism (cnc->priv->settings) != EWS_AUTH_TYPE_OAUTH2 &&
-			    (!credentials || !e_named_parameters_exists (credentials, E_SOURCE_CREDENTIAL_PASSWORD))) {
+			    !has_password) {
 				result = E_SOURCE_AUTHENTICATION_REQUIRED;
 			} else {
 				result = E_SOURCE_AUTHENTICATION_REJECTED;
@@ -2029,7 +2092,8 @@ e_ews_connection_try_credentials_sync (EEwsConnection *cnc,
 			result = E_SOURCE_AUTHENTICATION_ERROR;
 		}
 
-		e_ews_connection_set_password (cnc, NULL);
+		if (auth_failed || !keep_credentials)
+			e_ews_connection_set_password (cnc, NULL);
 	}
 
 	g_mutex_unlock (&cnc->priv->try_credentials_lock);
