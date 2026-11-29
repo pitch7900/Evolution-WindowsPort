@@ -119,6 +119,13 @@ propre du commit GNOME, `git apply --check --ignore-whitespace tools\patches\evo
   l'état réel du monodépôt (« Sync ») pour ne rien perdre ; d'où l'intérêt du `-Promote`.
 - **Application au monodépôt.** `git apply --cached` puis `git checkout` des fichiers : ne pas
   utiliser `git apply --index` (les fins de ligne CRLF de l'arbre de travail font échouer le contexte).
+- **Compilateur figé par CMake.** Chaque dossier `build\intermediate\<projet>` mémorise le compilateur dans
+  son `CMakeCache.txt`. Un dossier configuré sous Visual Studio 2022 y reste, alors que `env.bat` choisit par
+  défaut Visual Studio 2026 : une copie de test dans un dossier neuf compile donc avec une autre chaîne que
+  le dépôt (DLL de tailles différentes, et le MSI embarque le runtime de la chaîne utilisée). Avant une
+  mise à jour, vérifier `CMAKE_C_COMPILER` dans les caches ; pour changer de chaîne, supprimer `eds`, `ews`,
+  `evo-core`, `winui-app-obj` (et `msi-*`) dans `build\intermediate`, puis tout reconstruire. Chaîne de
+  référence depuis 1.3.9 : Visual Studio 2026 (MSVC 14.51).
 - **Profil partagé.** L'application de test lit le même profil que l'installation habituelle
   (`%LOCALAPPDATA%\EvolutionWin`, sources et caches EDS, identifiants). Un nouvel EDS peut migrer ces
   données de façon irréversible : tester avec la boîte de test, ne supprimer aucun compte existant.

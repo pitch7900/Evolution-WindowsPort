@@ -14,7 +14,7 @@ numérotation [SemVer](https://semver.org/lang/fr/).
 
 ### Modifié
 
-- _(à venir)_
+- **Outillage — chaîne de compilation Visual Studio 2026** : l'environnement de développement (EDS, EWS, `evo-core`, application) est reconstruit avec Visual Studio 2026 (MSVC 14.51), comme le MSI 1.3.9 ; il restait configuré sous Visual Studio 2022 (CMake mémorise le compilateur par dossier de build). La note [`UPSTREAM.md`](UPSTREAM.md) / [`UPSTREAM.fr.md`](UPSTREAM.fr.md) décrit ce piège et la marche à suivre pour changer de chaîne.
 
 ## [1.3.9] — 2026-11-29
 
