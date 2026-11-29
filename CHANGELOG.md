@@ -14,6 +14,9 @@ numérotation [SemVer](https://semver.org/lang/fr/).
 
 ### Modifié
 
+- **Sources GNOME — mise à jour vers `master` 3.63.1** : evolution-data-server (+33 commits, `55d9d5a43`), Evolution (+24, `9165406943`) et evolution-ews (+7, `81cee464`) sont fusionnés sans conflit avec le port Windows. Au programme : correctifs de sécurité et de stabilité (use-after-free et verrous dans CamelCertDB / CamelFolder / NNTP, épuisement de pile dans l'analyse IMAP et enriched), PKCE et durcissement OAuth2 (Google, Outlook, Yahoo), flag maildir « P », CRLF dans les parties MIME, option de threading à plat, option WebDAV sans sync-collection. Compilation d'EDS, `evo-core.dll`, application et `run-tests.bat` validés sur une copie du préfixe `gtk-build` ; le patch `tools\patches\evolution-data-server.patch` est régénéré sur la base `55d9d5a43`.
+- **Outillage — suivi de GNOME** : nouveau script `tools\sync-upstream.ps1` (récupération en lecture seule depuis GNOME, fusion dans des copies, application au monodépôt, promotion du dépôt de suivi) et note de référence [`UPSTREAM.md`](UPSTREAM.md) / [`UPSTREAM.fr.md`](UPSTREAM.fr.md) (procédure, état de référence, pièges). `tools\check-prereqs.ps1` clone désormais EDS à la base du patch.
+
 - **Notifications — regroupement des nouveaux messages** : les arrivées sont accumulées sur une fenêtre de 1,5 s. Jusqu'à 3 messages, les toasts restent individuels (expéditeur, objet, actions rapides) ; au-delà, un seul toast « X nouveaux messages à lire » (un seul signal sonore) remplace la rafale de toasts, par exemple à l'ouverture du programme. Un clic sur ce toast ouvre la messagerie.
 
 ## [1.3.8] — 2026-11-27

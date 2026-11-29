@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 584de27..79cfac7 100644
+index fba185b3e..824131596 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -437,7 +437,10 @@ endif(ENABLE_GTK4)
@@ -123,7 +123,7 @@ index 584de27..79cfac7 100644
  set(DATA_SERVER_LDFLAGS ${DATA_SERVER_LDFLAGS} ${MANUAL_NSPR_LIBS} ${MANUAL_NSS_LIBS})
  
 diff --git a/config.h.in b/config.h.in
-index 922e997..8558dec 100644
+index 922e99716..8558dec37 100644
 --- a/config.h.in
 +++ b/config.h.in
 @@ -135,6 +135,9 @@
@@ -137,7 +137,7 @@ index 922e997..8558dec 100644
  #cmakedefine HAVE_LOCALTIME_R
  
 diff --git a/data/CMakeLists.txt b/data/CMakeLists.txt
-index 5cdd467..1900b7c 100644
+index 5cdd46720..1900b7c9d 100644
 --- a/data/CMakeLists.txt
 +++ b/data/CMakeLists.txt
 @@ -36,7 +36,8 @@ if(NOT WITH_GOOGLE_CLIENT_ID STREQUAL "")
@@ -151,7 +151,7 @@ index 5cdd467..1900b7c 100644
  			     #define DECODE_TO_FILE \"${_binary_dir_to_file}\"
  			     #define DECODE_REVERSED 1
 diff --git a/src/addressbook/backends/carddav/e-book-backend-carddav-factory.c b/src/addressbook/backends/carddav/e-book-backend-carddav-factory.c
-index e38ea14..0266eac 100644
+index e38ea1494..0266eacf4 100644
 --- a/src/addressbook/backends/carddav/e-book-backend-carddav-factory.c
 +++ b/src/addressbook/backends/carddav/e-book-backend-carddav-factory.c
 @@ -16,8 +16,8 @@ typedef EBookBackendFactoryClass EBookBackendCardDAVFactoryClass;
@@ -166,7 +166,7 @@ index e38ea14..0266eac 100644
  /* Forward Declarations */
  GType e_book_backend_carddav_factory_get_type (void);
 diff --git a/src/addressbook/backends/file/e-book-backend-file-factory.c b/src/addressbook/backends/file/e-book-backend-file-factory.c
-index 957f6ab..d56fbb7 100644
+index 957f6ab57..d56fbb7d3 100644
 --- a/src/addressbook/backends/file/e-book-backend-file-factory.c
 +++ b/src/addressbook/backends/file/e-book-backend-file-factory.c
 @@ -16,8 +16,8 @@ typedef EBookBackendFactoryClass EBookBackendFileFactoryClass;
@@ -181,7 +181,7 @@ index 957f6ab..d56fbb7 100644
  /* Forward Declarations */
  GType e_book_backend_file_factory_get_type (void);
 diff --git a/src/addressbook/backends/ldap/e-book-backend-ldap-factory.c b/src/addressbook/backends/ldap/e-book-backend-ldap-factory.c
-index b8e2a02..dcb1dd5 100644
+index b8e2a0204..dcb1dd578 100644
 --- a/src/addressbook/backends/ldap/e-book-backend-ldap-factory.c
 +++ b/src/addressbook/backends/ldap/e-book-backend-ldap-factory.c
 @@ -16,8 +16,8 @@ typedef EBookBackendFactoryClass EBookBackendLDAPFactoryClass;
@@ -196,7 +196,7 @@ index b8e2a02..dcb1dd5 100644
  /* Forward Declarations */
  GType e_book_backend_ldap_factory_get_type (void);
 diff --git a/src/addressbook/libebook-contacts/gen-western-table.c b/src/addressbook/libebook-contacts/gen-western-table.c
-index 96a02b3..5ee7834 100644
+index 96a02b3de..5ee7834f3 100644
 --- a/src/addressbook/libebook-contacts/gen-western-table.c
 +++ b/src/addressbook/libebook-contacts/gen-western-table.c
 @@ -60,6 +60,11 @@ process_content (const gchar *content)
@@ -212,7 +212,7 @@ index 96a02b3..5ee7834 100644
  		if (!*line) {
  			strings = g_slist_reverse (strings);
 diff --git a/src/addressbook/libebook/e-book-client.c b/src/addressbook/libebook/e-book-client.c
-index 9a9910b..7d94703 100644
+index 9a9910b01..7d9470329 100644
 --- a/src/addressbook/libebook/e-book-client.c
 +++ b/src/addressbook/libebook/e-book-client.c
 @@ -1071,6 +1071,12 @@ book_client_init_in_dbus_thread (GTask *task,
@@ -229,7 +229,7 @@ index 9a9910b..7d94703 100644
  		connection,
  		G_DBUS_PROXY_FLAGS_NONE,
 diff --git a/src/addressbook/libedata-book/e-book-sqlite.c b/src/addressbook/libedata-book/e-book-sqlite.c
-index b10a309..02a0a2b 100644
+index b10a309cf..02a0a2bbc 100644
 --- a/src/addressbook/libedata-book/e-book-sqlite.c
 +++ b/src/addressbook/libedata-book/e-book-sqlite.c
 @@ -178,16 +178,16 @@ ebsql_origin_str (EbSqlCursorOrigin origin)
@@ -253,7 +253,7 @@ index b10a309..02a0a2b 100644
  
  #define EBSQL_SET_ERROR_LITERAL(error, code, detail) \
 diff --git a/src/calendar/backends/caldav/e-cal-backend-caldav-factory.c b/src/calendar/backends/caldav/e-cal-backend-caldav-factory.c
-index 9748e23..1e3b961 100644
+index 9748e236d..1e3b96160 100644
 --- a/src/calendar/backends/caldav/e-cal-backend-caldav-factory.c
 +++ b/src/calendar/backends/caldav/e-cal-backend-caldav-factory.c
 @@ -22,8 +22,8 @@ typedef ECalBackendFactoryClass ECalBackendCalDAVTodosFactoryClass;
@@ -268,7 +268,7 @@ index 9748e23..1e3b961 100644
  /* Forward Declarations */
  GType e_cal_backend_caldav_events_factory_get_type (void);
 diff --git a/src/calendar/backends/contacts/e-cal-backend-contacts-factory.c b/src/calendar/backends/contacts/e-cal-backend-contacts-factory.c
-index 3d9f951..ed2e2ab 100644
+index 3d9f951f7..ed2e2ab50 100644
 --- a/src/calendar/backends/contacts/e-cal-backend-contacts-factory.c
 +++ b/src/calendar/backends/contacts/e-cal-backend-contacts-factory.c
 @@ -16,8 +16,8 @@ typedef ECalBackendFactoryClass ECalBackendContactsEventsFactoryClass;
@@ -283,7 +283,7 @@ index 3d9f951..ed2e2ab 100644
  /* Forward Declarations */
  GType e_cal_backend_contacts_events_factory_get_type (void);
 diff --git a/src/calendar/backends/file/e-cal-backend-file-factory.c b/src/calendar/backends/file/e-cal-backend-file-factory.c
-index fb0625f..d0e591a 100644
+index fb0625f6a..d0e591a30 100644
 --- a/src/calendar/backends/file/e-cal-backend-file-factory.c
 +++ b/src/calendar/backends/file/e-cal-backend-file-factory.c
 @@ -24,8 +24,8 @@ typedef ECalBackendFactoryClass ECalBackendFileTodosFactoryClass;
@@ -298,7 +298,7 @@ index fb0625f..d0e591a 100644
  /* Forward Declarations */
  GType e_cal_backend_file_events_factory_get_type (void);
 diff --git a/src/calendar/backends/gtasks/e-cal-backend-gtasks-factory.c b/src/calendar/backends/gtasks/e-cal-backend-gtasks-factory.c
-index 31e4aff..bfbc62f 100644
+index 31e4aff64..bfbc62f57 100644
 --- a/src/calendar/backends/gtasks/e-cal-backend-gtasks-factory.c
 +++ b/src/calendar/backends/gtasks/e-cal-backend-gtasks-factory.c
 @@ -16,8 +16,8 @@ typedef ECalBackendFactoryClass ECalBackendGTasksFactoryClass;
@@ -313,7 +313,7 @@ index 31e4aff..bfbc62f 100644
  /* Forward Declarations */
  GType e_cal_backend_gtasks_factory_get_type (void);
 diff --git a/src/calendar/backends/http/e-cal-backend-http-factory.c b/src/calendar/backends/http/e-cal-backend-http-factory.c
-index 0d4f192..5332650 100644
+index 0d4f192eb..5332650b9 100644
 --- a/src/calendar/backends/http/e-cal-backend-http-factory.c
 +++ b/src/calendar/backends/http/e-cal-backend-http-factory.c
 @@ -22,8 +22,8 @@ typedef ECalBackendFactoryClass ECalBackendHttpTodosFactoryClass;
@@ -328,7 +328,7 @@ index 0d4f192..5332650 100644
  /* Forward Declarations */
  GType e_cal_backend_http_events_factory_get_type (void);
 diff --git a/src/calendar/backends/weather/e-cal-backend-weather-factory.c b/src/calendar/backends/weather/e-cal-backend-weather-factory.c
-index fc486a3..a37d6b2 100644
+index fc486a338..a37d6b2d4 100644
 --- a/src/calendar/backends/weather/e-cal-backend-weather-factory.c
 +++ b/src/calendar/backends/weather/e-cal-backend-weather-factory.c
 @@ -16,8 +16,8 @@ typedef ECalBackendFactoryClass ECalBackendWeatherEventsFactoryClass;
@@ -343,7 +343,7 @@ index fc486a3..a37d6b2 100644
  /* Forward Declarations */
  GType e_cal_backend_weather_events_factory_get_type (void);
 diff --git a/src/calendar/backends/webdav-notes/e-cal-backend-webdav-notes-factory.c b/src/calendar/backends/webdav-notes/e-cal-backend-webdav-notes-factory.c
-index 478fd36..8d9aa2f 100644
+index 478fd36b1..8d9aa2fc5 100644
 --- a/src/calendar/backends/webdav-notes/e-cal-backend-webdav-notes-factory.c
 +++ b/src/calendar/backends/webdav-notes/e-cal-backend-webdav-notes-factory.c
 @@ -13,8 +13,8 @@ typedef ECalBackendFactoryClass ECalBackendWebDAVNotesFactoryClass;
@@ -358,7 +358,7 @@ index 478fd36..8d9aa2f 100644
  /* Forward Declarations */
  GType e_cal_backend_webdav_notes_factory_get_type (void);
 diff --git a/src/calendar/libecal/e-cal-client.c b/src/calendar/libecal/e-cal-client.c
-index ff934fa..c892dd4 100644
+index ff934fab0..c892dd48f 100644
 --- a/src/calendar/libecal/e-cal-client.c
 +++ b/src/calendar/libecal/e-cal-client.c
 @@ -1174,6 +1174,12 @@ cal_client_init_in_dbus_thread (GTask *task,
@@ -375,7 +375,7 @@ index ff934fa..c892dd4 100644
  		connection,
  		G_DBUS_PROXY_FLAGS_NONE,
 diff --git a/src/camel/camel-debug.c b/src/camel/camel-debug.c
-index a9bfd4f..e4a9485 100644
+index a9bfd4f2d..e4a9485f5 100644
 --- a/src/camel/camel-debug.c
 +++ b/src/camel/camel-debug.c
 @@ -23,7 +23,9 @@
@@ -390,7 +390,7 @@ index a9bfd4f..e4a9485 100644
  static GHashTable *debug_table = NULL;
  
 diff --git a/src/camel/camel-debug.h b/src/camel/camel-debug.h
-index cddce94..0335fc7 100644
+index cddce94eb..0335fc766 100644
 --- a/src/camel/camel-debug.h
 +++ b/src/camel/camel-debug.h
 @@ -12,6 +12,7 @@
@@ -411,7 +411,7 @@ index cddce94..0335fc7 100644
  gboolean camel_debug (const gchar *mode);
  
 diff --git a/src/camel/camel-enums.h b/src/camel/camel-enums.h
-index 06567a8..4f6c85e 100644
+index 008c6cad2..8c2677d17 100644
 --- a/src/camel/camel-enums.h
 +++ b/src/camel/camel-enums.h
 @@ -9,6 +9,16 @@
@@ -431,8 +431,36 @@ index 06567a8..4f6c85e 100644
  /**
   * CamelAuthenticationResult:
   * @CAMEL_AUTHENTICATION_ERROR:
+diff --git a/src/camel/camel-file-utils.c b/src/camel/camel-file-utils.c
+index a3f34715e..c7603f198 100644
+--- a/src/camel/camel-file-utils.c
++++ b/src/camel/camel-file-utils.c
+@@ -504,7 +504,10 @@ camel_read (gint fd,
+ #endif
+ 	}
+ 
+-	g_cancellable_release_fd (cancellable);
++	/* get_fd () returns -1 without taking a reference on Windows (and
++	 * without a cancellable): releasing then aborts the process */
++	if (cancel_fd != -1)
++		g_cancellable_release_fd (cancellable);
+ 
+ 	if (g_cancellable_set_error_if_cancelled (cancellable, error))
+ 		return -1;
+@@ -607,7 +610,10 @@ camel_write (gint fd,
+ #endif
+ 	}
+ 
+-	g_cancellable_release_fd (cancellable);
++	/* get_fd () returns -1 without taking a reference on Windows (and
++	 * without a cancellable): releasing then aborts the process */
++	if (cancel_fd != -1)
++		g_cancellable_release_fd (cancellable);
+ 
+ 	if (g_cancellable_set_error_if_cancelled (cancellable, error))
+ 		return -1;
 diff --git a/src/camel/camel-gpg-context.c b/src/camel/camel-gpg-context.c
-index 71741bc..2feaa83 100644
+index 71741bca9..2feaa830f 100644
 --- a/src/camel/camel-gpg-context.c
 +++ b/src/camel/camel-gpg-context.c
 @@ -32,6 +32,9 @@
@@ -843,7 +871,7 @@ index 71741bc..2feaa83 100644
  }
  
 diff --git a/src/camel/camel-mime-utils.c b/src/camel/camel-mime-utils.c
-index 48fdd54..916ffb8 100644
+index 3faf76768..defa0fe8d 100644
 --- a/src/camel/camel-mime-utils.c
 +++ b/src/camel/camel-mime-utils.c
 @@ -38,6 +38,12 @@
@@ -904,7 +932,7 @@ index 48fdd54..916ffb8 100644
  
  	add_str (domain, "localhost");
 diff --git a/src/camel/camel-mime-utils.h b/src/camel/camel-mime-utils.h
-index b5df5b5..4571b00 100644
+index b5df5b5f8..4571b00b8 100644
 --- a/src/camel/camel-mime-utils.h
 +++ b/src/camel/camel-mime-utils.h
 @@ -213,7 +213,8 @@ enum {
@@ -918,7 +946,7 @@ index b5df5b5..4571b00 100644
  #define camel_mime_is_ctrl(x) ((camel_mime_special_table[(guchar)(x)] & CAMEL_MIME_IS_CTRL) != 0)
  #define camel_mime_is_lwsp(x) ((camel_mime_special_table[(guchar)(x)] & CAMEL_MIME_IS_LWSP) != 0)
 diff --git a/src/camel/camel-msgport.c b/src/camel/camel-msgport.c
-index 65bd088..839428e 100644
+index 65bd088e3..839428e55 100644
 --- a/src/camel/camel-msgport.c
 +++ b/src/camel/camel-msgport.c
 @@ -10,7 +10,8 @@
@@ -932,7 +960,7 @@ index 65bd088..839428e 100644
  #include <winsock2.h>
  #endif
 diff --git a/src/camel/camel-provider.h b/src/camel/camel-provider.h
-index 910cbaa..5ed4dd6 100644
+index 910cbaac4..5ed4dd692 100644
 --- a/src/camel/camel-provider.h
 +++ b/src/camel/camel-provider.h
 @@ -32,7 +32,7 @@
@@ -945,7 +973,7 @@ index 910cbaa..5ed4dd6 100644
  /* Flags for url_flags. "ALLOW" means the config dialog will let the
   * user configure it. "NEED" implies "ALLOW" but means the user must
 diff --git a/src/camel/camel-stream-process.c b/src/camel/camel-stream-process.c
-index 133c4c1..a3071f9 100644
+index 133c4c15c..a3071f902 100644
 --- a/src/camel/camel-stream-process.c
 +++ b/src/camel/camel-stream-process.c
 @@ -24,7 +24,7 @@
@@ -958,7 +986,7 @@ index 133c4c1..a3071f9 100644
  struct _CamelStreamProcessPrivate {
  	gint sockfd;
 diff --git a/src/camel/camel.h b/src/camel/camel.h
-index d907be0..11d311a 100644
+index d907be024..11d311a2a 100644
 --- a/src/camel/camel.h
 +++ b/src/camel/camel.h
 @@ -141,7 +141,7 @@
@@ -971,7 +999,7 @@ index d907be0..11d311a 100644
  gint camel_init (const gchar *certdb_dir, gboolean nss_init);
  void camel_shutdown (void);
 diff --git a/src/camel/providers/imapx/camel-imapx-utils.c b/src/camel/providers/imapx/camel-imapx-utils.c
-index dbb6eb9..ee779be 100644
+index 7ff16dff7..782e799a9 100644
 --- a/src/camel/providers/imapx/camel-imapx-utils.c
 +++ b/src/camel/providers/imapx/camel-imapx-utils.c
 @@ -24,7 +24,6 @@
@@ -983,7 +1011,7 @@ index dbb6eb9..ee779be 100644
  #define debug_set_flag(flag) do { \
  	if ((CAMEL_IMAPX_DEBUG_ALL & CAMEL_IMAPX_DEBUG_ ## flag) && \
 diff --git a/src/libebackend/e-source-registry-server.c b/src/libebackend/e-source-registry-server.c
-index 9dbd77e..979fbba 100644
+index 9dbd77e19..979fbba1a 100644
 --- a/src/libebackend/e-source-registry-server.c
 +++ b/src/libebackend/e-source-registry-server.c
 @@ -1707,6 +1707,12 @@ e_source_registry_server_load_resource (ESourceRegistryServer *server,
@@ -1000,7 +1028,7 @@ index 9dbd77e..979fbba 100644
  		resource_uri = g_strconcat ("resource://", child_path, NULL);
  		file = g_file_new_for_uri (resource_uri);
 diff --git a/src/libebackend/e-user-prompter.c b/src/libebackend/e-user-prompter.c
-index c8661c8..308163e 100644
+index c8661c855..308163e29 100644
 --- a/src/libebackend/e-user-prompter.c
 +++ b/src/libebackend/e-user-prompter.c
 @@ -220,6 +220,12 @@ user_prompter_prompt_thread (GTask *task,
@@ -1017,7 +1045,7 @@ index c8661c8..308163e 100644
  		G_BUS_TYPE_SESSION,
  		G_DBUS_PROXY_FLAGS_NONE,
 diff --git a/src/libedataserver/CMakeLists.txt b/src/libedataserver/CMakeLists.txt
-index d6be937..1338d87 100644
+index d6be937bd..1338d873c 100644
 --- a/src/libedataserver/CMakeLists.txt
 +++ b/src/libedataserver/CMakeLists.txt
 @@ -257,6 +257,7 @@ target_compile_definitions(edataserver PRIVATE
@@ -1029,10 +1057,18 @@ index d6be937..1338d87 100644
  	-DE_DATA_SERVER_CREDENTIALMODULEDIR=\"${credentialmoduledir}\"
  	-DE_DATA_SERVER_UIMODULEDIR=\"${uimoduledir}\"
 diff --git a/src/libedataserver/e-data-server-util.c b/src/libedataserver/e-data-server-util.c
-index 1557487..7ca3d1e 100644
+index 15574879c..7a15969fd 100644
 --- a/src/libedataserver/e-data-server-util.c
 +++ b/src/libedataserver/e-data-server-util.c
-@@ -1934,6 +1934,7 @@ static const gchar *prefix = NULL;
+@@ -22,6 +22,7 @@
+ #endif
+ 
+ #include <glib-object.h>
++#include <glib/gstdio.h>
+ #include <libsoup/soup.h>
+ 
+ #include "e-source.h"
+@@ -1934,6 +1935,7 @@ static const gchar *prefix = NULL;
  static const gchar *cp_prefix;
  
  static const gchar *localedir;
@@ -1040,7 +1076,7 @@ index 1557487..7ca3d1e 100644
  static const gchar *imagesdir;
  static const gchar *credentialmoduledir;
  static const gchar *uimoduledir;
-@@ -2043,6 +2044,7 @@ setup (void)
+@@ -2043,6 +2045,7 @@ setup (void)
  	g_free (cp_pfx);
  
  	localedir = replace_prefix (cp_prefix, E_DATA_SERVER_LOCALEDIR);
@@ -1048,7 +1084,7 @@ index 1557487..7ca3d1e 100644
  	imagesdir = replace_prefix (prefix, E_DATA_SERVER_IMAGESDIR);
  	credentialmoduledir = replace_prefix (prefix, E_DATA_SERVER_CREDENTIALMODULEDIR);
  	uimoduledir = replace_prefix (prefix, E_DATA_SERVER_UIMODULEDIR);
-@@ -2076,6 +2078,177 @@ PUBLIC_GETTER (prefix)
+@@ -2076,6 +2079,227 @@ PUBLIC_GETTER (prefix)
  PUBLIC_GETTER (cp_prefix)
  PUBLIC_GETTER (localedir)
  
@@ -1089,6 +1125,43 @@ index 1557487..7ca3d1e 100644
 +	}
 +
 +	return has_owner;
++}
++
++/* Inheritable handle on %LOCALAPPDATA%\EvolutionWin\<executable>.log for the
++ * standard output and error of a service, INVALID_HANDLE_VALUE on failure. */
++static HANDLE
++win32_open_service_log (const gchar *executable)
++{
++	SECURITY_ATTRIBUTES attributes = { sizeof (SECURITY_ATTRIBUTES), NULL, TRUE };
++	const gchar *local_app_data = g_getenv ("LOCALAPPDATA");
++	gchar *dir, *name, *path, *old;
++	gunichar2 *wpath;
++	HANDLE handle = INVALID_HANDLE_VALUE;
++
++	if (!local_app_data || !*local_app_data)
++		return INVALID_HANDLE_VALUE;
++
++	dir = g_build_filename (local_app_data, "EvolutionWin", NULL);
++	g_mkdir_with_parents (dir, 0700);
++	name = g_strconcat (executable, ".log", NULL);
++	path = g_build_filename (dir, name, NULL);
++	old = g_strconcat (path, ".old", NULL);
++
++	g_remove (old);
++	g_rename (path, old);
++
++	wpath = g_utf8_to_utf16 (path, -1, NULL, NULL, NULL);
++	if (wpath)
++		handle = CreateFileW ((LPCWSTR) wpath, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
++			&attributes, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
++
++	g_free (wpath);
++	g_free (old);
++	g_free (path);
++	g_free (name);
++	g_free (dir);
++
++	return handle;
 +}
 +
 +static gboolean
@@ -1139,6 +1212,7 @@ index 1557487..7ca3d1e 100644
 +	gunichar2 *wpath;
 +	STARTUPINFOW startup_info = { 0 };
 +	PROCESS_INFORMATION process_info = { 0 };
++	HANDLE log_handle = INVALID_HANDLE_VALUE;
 +	gboolean success = FALSE;
 +	guint ii;
 +
@@ -1173,7 +1247,17 @@ index 1557487..7ca3d1e 100644
 +
 +	startup_info.cb = sizeof (startup_info);
 +
-+	if (!wpath || !CreateProcessW ((LPCWSTR) wpath, NULL, NULL, NULL, FALSE,
++	/* no console: the GLib warnings of the service go to
++	 * %LOCALAPPDATA%\EvolutionWin\<service>.log (previous run kept as .old) */
++	log_handle = win32_open_service_log (executable);
++	if (log_handle != INVALID_HANDLE_VALUE) {
++		startup_info.dwFlags = STARTF_USESTDHANDLES;
++		startup_info.hStdInput = NULL;
++		startup_info.hStdOutput = log_handle;
++		startup_info.hStdError = log_handle;
++	}
++
++	if (!wpath || !CreateProcessW ((LPCWSTR) wpath, NULL, NULL, NULL, log_handle != INVALID_HANDLE_VALUE,
 +		CREATE_NO_WINDOW, NULL, NULL, &startup_info, &process_info)) {
 +		gchar *msg = g_win32_error_message (GetLastError ());
 +
@@ -1213,6 +1297,8 @@ index 1557487..7ca3d1e 100644
 +		CloseHandle (process_info.hProcess);
 +	}
 +
++	if (log_handle != INVALID_HANDLE_VALUE)
++		CloseHandle (log_handle);
 +	g_free (wpath);
 +	g_free (path);
 +
@@ -1226,7 +1312,7 @@ index 1557487..7ca3d1e 100644
  /**
   * e_util_win32_initialize:
   *
-@@ -2150,12 +2323,10 @@ e_util_win32_initialize (void)
+@@ -2150,12 +2374,10 @@ e_util_win32_initialize (void)
  		g_free (path);
  	}
  
@@ -1243,7 +1329,7 @@ index 1557487..7ca3d1e 100644
  }
  
  #endif	/* G_OS_WIN32 */
-@@ -2712,8 +2883,10 @@ e_util_generate_uid (void)
+@@ -2712,8 +2934,10 @@ e_util_generate_uid (void)
  	add_i64 (g_get_monotonic_time ());
  	add_i64 (g_get_real_time ());
  	add_i64 (getpid ());
@@ -1255,7 +1341,7 @@ index 1557487..7ca3d1e 100644
  
  	add_str (g_get_host_name (), "localhost");
 diff --git a/src/libedataserver/e-data-server-util.h b/src/libedataserver/e-data-server-util.h
-index bbfb625..a6063bf 100644
+index bbfb62548..a6063bfaa 100644
 --- a/src/libedataserver/e-data-server-util.h
 +++ b/src/libedataserver/e-data-server-util.h
 @@ -151,6 +151,10 @@ gchar *		e_util_replace_prefix		(const gchar *configure_time_prefix,
@@ -1269,8 +1355,64 @@ index bbfb625..a6063bf 100644
  #endif
  
  #define e_named_timeout_add(interval, function, data) \
+diff --git a/src/libedataserver/e-module.c b/src/libedataserver/e-module.c
+index 5a53eb9e1..7778eb679 100644
+--- a/src/libedataserver/e-module.c
++++ b/src/libedataserver/e-module.c
+@@ -360,18 +360,36 @@ e_module_load_all_in_directory_and_prefixes (const gchar *dirname,
+ 	GList *list = NULL;
+ 	GPtrArray *variants;
+ 	guint ii;
++#ifdef G_OS_WIN32
++	gchar *relocated = NULL;
++#endif
+ 
+ 	g_return_val_if_fail (dirname != NULL, NULL);
+ 
+ 	if (!g_module_supported ())
+ 		return NULL;
+ 
+-	if (!dirprefix || !*dirprefix || !g_str_has_prefix (dirname, dirprefix))
+-		return e_module_load_all_in_directory (dirname);
++#ifdef G_OS_WIN32
++	/* dirname is a configure-time path (MODULE_DIRECTORY, BACKENDDIR...):
++	 * relocate it to where the application is installed, else the services
++	 * would load the modules of the build tree, or none at all */
++	if (dirprefix && *dirprefix && g_str_has_prefix (dirname, dirprefix) && e_util_get_prefix ()) {
++		relocated = e_util_replace_prefix (dirprefix, e_util_get_prefix (), dirname);
++		dirname = relocated;
++		dirprefix = e_util_get_prefix ();
++	}
++#endif
++
++	if (!dirprefix || !*dirprefix || !g_str_has_prefix (dirname, dirprefix)) {
++		list = e_module_load_all_in_directory (dirname);
++		goto exit;
++	}
+ 
+ 	variants = e_util_get_directory_variants (dirname, dirprefix, TRUE);
+-	if (!variants)
+-		return e_module_load_all_in_directory (dirname);
++	if (!variants) {
++		list = e_module_load_all_in_directory (dirname);
++		goto exit;
++	}
+ 
+ 	for (ii = 0; ii < variants->len; ii++) {
+ 		const gchar *path = g_ptr_array_index (variants, ii);
+@@ -388,5 +406,10 @@ e_module_load_all_in_directory_and_prefixes (const gchar *dirname,
+ 
+ 	g_ptr_array_unref (variants);
+ 
++ exit:
++#ifdef G_OS_WIN32
++	g_free (relocated);
++#endif
++
+ 	return list;
+ }
 diff --git a/src/libedataserver/e-ms-oapxbc.c b/src/libedataserver/e-ms-oapxbc.c
-index 32b0fe5..7079ccb 100644
+index 32b0fe5a3..7079ccb64 100644
 --- a/src/libedataserver/e-ms-oapxbc.c
 +++ b/src/libedataserver/e-ms-oapxbc.c
 @@ -31,7 +31,13 @@
@@ -1306,10 +1448,10 @@ index 32b0fe5..7079ccb 100644
  
  /**
 diff --git a/src/libedataserver/e-secret-store.c b/src/libedataserver/e-secret-store.c
-index ad2cccf..69495cb 100644
+index ad2cccf6a..a8972ec32 100644
 --- a/src/libedataserver/e-secret-store.c
 +++ b/src/libedataserver/e-secret-store.c
-@@ -18,6 +18,9 @@
+@@ -18,7 +18,11 @@
  
  #ifdef G_OS_WIN32
  #include <string.h>
@@ -1317,29 +1459,42 @@ index ad2cccf..69495cb 100644
 +#include <wincred.h>
 +#include <gio/gio.h>
  #include <errno.h>
++#include <stdlib.h>
  #else
  #include <libsecret/secret.h>
-@@ -28,14 +31,45 @@
+ #endif
+@@ -28,14 +32,56 @@
  
  #ifdef G_OS_WIN32
  
 +/* Permanent secrets are kept in the Windows Credential Manager (DPAPI
 + * protected, per user), session secrets only in memory. The old base64
 + * "secrets" key file, used by previous Win32 builds, is read as a fallback
-+ * and its entries are migrated to the Credential Manager on lookup. */
++ * and its entries are migrated to the Credential Manager on lookup.
++ *
++ * A credential blob holds at most CRED_MAX_CREDENTIAL_BLOB_SIZE (2560)
++ * bytes, less than the OAuth2 tokens of Microsoft 365 work accounts:
++ * longer secrets are split in "<target>#1".."#n" credentials and the main
++ * one holds CHUNKS_MARKER followed by n. */
++#define CHUNKS_MARKER "\001EDS-CHUNKS:"
 +
  G_LOCK_DEFINE_STATIC (secrets_file);
  static GHashTable *session_secrets = NULL;
  #define SECRETS_SECTION "Secrets"
 +#define CREDENTIAL_TARGET_PREFIX "Evolution-Data-Server:"
 +
++/* index 0: main credential, 1..n: chunks of a long secret */
 +static gunichar2 *
-+win32_credential_target (const gchar *uid)
++win32_credential_target (const gchar *uid,
++			 guint index)
 +{
 +	gchar *target;
 +	gunichar2 *wtarget;
 +
-+	target = g_strconcat (CREDENTIAL_TARGET_PREFIX, uid, NULL);
++	if (index)
++		target = g_strdup_printf (CREDENTIAL_TARGET_PREFIX "%s#%u", uid, index);
++	else
++		target = g_strconcat (CREDENTIAL_TARGET_PREFIX, uid, NULL);
 +	wtarget = g_utf8_to_utf16 (target, -1, NULL, NULL, NULL);
 +	g_free (target);
 +
@@ -1367,7 +1522,7 @@ index ad2cccf..69495cb 100644
  }
  
  static gchar *
-@@ -52,70 +86,70 @@ decode_secret (const gchar *secret)
+@@ -52,114 +98,211 @@ decode_secret (const gchar *secret)
  	}
  
  	tmp = g_strndup ((const gchar *) decoded, len);
@@ -1380,15 +1535,15 @@ index ad2cccf..69495cb 100644
 +/* Reads (and optionally removes) the secret from the legacy key file */
  static gchar *
 -get_secrets_filename (void)
--{
++legacy_secrets_file_take (const gchar *uid,
++			  gboolean remove)
+ {
 -	return g_build_filename (e_get_user_config_dir (), "secrets", NULL);
 -}
 -
 -static GKeyFile *
 -read_secrets_file (GError **error)
-+legacy_secrets_file_take (const gchar *uid,
-+			  gboolean remove)
- {
+-{
 -	gchar *filename;
  	GKeyFile *secrets;
 +	gchar *filename, *tmp, *secret = NULL;
@@ -1428,9 +1583,11 @@ index ad2cccf..69495cb 100644
  static gboolean
 -store_secrets_file (GKeyFile *secrets,
 -		    GError **error)
-+win32_credential_write (const gchar *uid,
-+			const gchar *secret,
-+			GError **error)
++win32_credential_write_blob (const gchar *uid,
++			     guint index,
++			     const gchar *data,
++			     gsize length,
++			     GError **error)
  {
 -	gchar *content, *filename;
 -	gsize length;
@@ -1439,7 +1596,9 @@ index ad2cccf..69495cb 100644
  	gboolean success;
  
 -	g_return_val_if_fail (secrets != NULL, FALSE);
--
++	target = win32_credential_target (uid, index);
++	user = g_utf8_to_utf16 (uid, -1, NULL, NULL, NULL);
+ 
 -	if (!g_file_test (e_get_user_config_dir (), G_FILE_TEST_EXISTS | G_FILE_TEST_IS_DIR)) {
 -		if (g_mkdir_with_parents (e_get_user_config_dir (), 0700) == -1) {
 -			g_set_error_literal (
@@ -1448,36 +1607,145 @@ index ad2cccf..69495cb 100644
 -				g_strerror (errno));
 -			return FALSE;
 -		}
--	}
--
--	content = g_key_file_to_data (secrets, &length, error);
--	if (!content)
--		return FALSE;
-+	target = win32_credential_target (uid);
-+	user = g_utf8_to_utf16 (uid, -1, NULL, NULL, NULL);
- 
 +	cred.Type = CRED_TYPE_GENERIC;
 +	cred.TargetName = (LPWSTR) target;
 +	cred.UserName = (LPWSTR) user;
-+	cred.CredentialBlobSize = (DWORD) strlen (secret);
-+	cred.CredentialBlob = (LPBYTE) secret;
++	cred.CredentialBlobSize = (DWORD) length;
++	cred.CredentialBlob = (LPBYTE) data;
 +	cred.Persist = CRED_PERSIST_LOCAL_MACHINE;
- 
--	filename = get_secrets_filename ();
--
--	success = g_file_set_contents (filename, content, length, error);
++
 +	success = CredWriteW (&cred, 0) != FALSE;
 +	if (!success)
 +		win32_set_error_from_last_error (error, "CredWrite");
++
++	g_free (target);
++	g_free (user);
++
++	return success;
++}
++
++/* Returns the blob of a credential, or NULL (error left unset when it
++ * does not exist). */
++static gchar *
++win32_credential_read_blob (const gchar *uid,
++			    guint index,
++			    GError **error)
++{
++	PCREDENTIALW cred = NULL;
++	gunichar2 *target;
++	gchar *blob = NULL;
++
++	target = win32_credential_target (uid, index);
++
++	if (CredReadW ((LPCWSTR) target, CRED_TYPE_GENERIC, 0, &cred)) {
++		blob = g_strndup ((const gchar *) cred->CredentialBlob, cred->CredentialBlobSize);
++		SecureZeroMemory (cred->CredentialBlob, cred->CredentialBlobSize);
++		CredFree (cred);
++	} else if (GetLastError () != ERROR_NOT_FOUND) {
++		win32_set_error_from_last_error (error, "CredRead");
+ 	}
+ 
+-	content = g_key_file_to_data (secrets, &length, error);
+-	if (!content)
+-		return FALSE;
++	g_free (target);
+ 
++	return blob;
++}
+ 
+-	filename = get_secrets_filename ();
++/* Deletes the chunks from "#first" on, up to the first missing one. */
++static void
++win32_credential_delete_chunks (const gchar *uid,
++				guint first)
++{
++	gboolean deleted = TRUE;
++	guint index;
+ 
+-	success = g_file_set_contents (filename, content, length, error);
++	for (index = first; deleted; index++) {
++		gunichar2 *target = win32_credential_target (uid, index);
  
 -	g_free (filename);
 -	g_free (content);
-+	g_free (target);
-+	g_free (user);
++		deleted = CredDeleteW ((LPCWSTR) target, CRED_TYPE_GENERIC, 0) != FALSE;
++		g_free (target);
++	}
++}
++
++static gboolean
++win32_credential_write (const gchar *uid,
++			const gchar *secret,
++			GError **error)
++{
++	gsize length = strlen (secret), n_chunks, index;
++	gchar *header;
++	gboolean success;
++
++	if (length <= CRED_MAX_CREDENTIAL_BLOB_SIZE && !g_str_has_prefix (secret, CHUNKS_MARKER)) {
++		success = win32_credential_write_blob (uid, 0, secret, length, error);
++		if (success)
++			win32_credential_delete_chunks (uid, 1);
++		return success;
++	}
++
++	n_chunks = (length + CRED_MAX_CREDENTIAL_BLOB_SIZE - 1) / CRED_MAX_CREDENTIAL_BLOB_SIZE;
++
++	for (index = 1; index <= n_chunks; index++) {
++		gsize offset = (index - 1) * CRED_MAX_CREDENTIAL_BLOB_SIZE;
++
++		if (!win32_credential_write_blob (uid, (guint) index, secret + offset,
++			MIN (CRED_MAX_CREDENTIAL_BLOB_SIZE, length - offset), error))
++			return FALSE;
++	}
++
++	win32_credential_delete_chunks (uid, (guint) n_chunks + 1);
++
++	header = g_strdup_printf (CHUNKS_MARKER "%u", (guint) n_chunks);
++	success = win32_credential_write_blob (uid, 0, header, strlen (header), error);
++	g_free (header);
  
  	return success;
  }
-@@ -126,40 +160,23 @@ e_win32_secret_store_secret_sync (const gchar *uid,
+ 
++/* Returns the secret of uid, reassembling its chunks, or NULL (error left
++ * unset when there is none). */
++static gchar *
++win32_credential_read (const gchar *uid,
++		       GError **error)
++{
++	GString *secret;
++	gchar *blob;
++	guint n_chunks, index;
++
++	blob = win32_credential_read_blob (uid, 0, error);
++	if (!blob || !g_str_has_prefix (blob, CHUNKS_MARKER))
++		return blob;
++
++	n_chunks = (guint) strtoul (blob + strlen (CHUNKS_MARKER), NULL, 10);
++	g_free (blob);
++
++	secret = g_string_new (NULL);
++
++	for (index = 1; index <= n_chunks; index++) {
++		blob = win32_credential_read_blob (uid, index, error);
++		if (!blob) {
++			if (error && !*error)
++				g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
++					"CredRead: part %u of %u of the secret is missing", index, n_chunks);
++			e_util_safe_free_string (g_string_free (secret, FALSE));
++			return NULL;
++		}
++		g_string_append (secret, blob);
++		e_util_safe_free_string (blob);
++	}
++
++	return g_string_free (secret, FALSE);
++}
++
+ static gboolean
+ e_win32_secret_store_secret_sync (const gchar *uid,
+ 				  const gchar *secret,
  				  gboolean permanently,
  				  GError **error)
  {
@@ -1523,7 +1791,7 @@ index ad2cccf..69495cb 100644
  	}
  
  	G_UNLOCK (secrets_file);
-@@ -171,34 +188,37 @@ static gchar *
+@@ -171,34 +314,23 @@ static gchar *
  e_win32_secret_lookup_secret_sync (const gchar *uid,
  				   GError **error)
  {
@@ -1544,32 +1812,21 @@ index ad2cccf..69495cb 100644
 +	if (session_secrets)
 +		secret = g_strdup (g_hash_table_lookup (session_secrets, uid));
  
- 	if (!secret) {
+-	if (!secret) {
 -		secrets = read_secrets_file (error);
 -		if (secrets) {
 -			gchar *tmp;
-+		PCREDENTIALW cred = NULL;
-+		gunichar2 *target;
++	if (!secret)
++		secret = win32_credential_read (uid, error);
  
 -			tmp = g_key_file_get_string (secrets, SECRETS_SECTION, uid, NULL);
 -			if (tmp) {
 -				secret = *tmp ? decode_secret (tmp) : g_strdup ("");
 -				g_free (tmp);
 -			}
-+		target = win32_credential_target (uid);
- 
+-
 -			g_key_file_free (secrets);
-+		if (CredReadW ((LPCWSTR) target, CRED_TYPE_GENERIC, 0, &cred)) {
-+			secret = g_strndup ((const gchar *) cred->CredentialBlob, cred->CredentialBlobSize);
-+			SecureZeroMemory (cred->CredentialBlob, cred->CredentialBlobSize);
-+			CredFree (cred);
-+		} else if (GetLastError () != ERROR_NOT_FOUND) {
-+			win32_set_error_from_last_error (error, "CredRead");
- 		}
-+
-+		g_free (target);
-+	}
-+
+-		}
 +	if (!secret && !(error && *error)) {
 +		/* Migrate from the legacy plain key file */
 +		secret = legacy_secrets_file_take (uid, FALSE);
@@ -1578,7 +1835,7 @@ index ad2cccf..69495cb 100644
  	}
  
  	G_UNLOCK (secrets_file);
-@@ -210,33 +230,31 @@ static gboolean
+@@ -210,33 +342,33 @@ static gboolean
  e_win32_secret_delete_secret_sync (const gchar *uid,
  				   GError **error)
  {
@@ -1593,29 +1850,30 @@ index ad2cccf..69495cb 100644
  
 -	if (session_secrets) {
 -		success = g_hash_table_remove (session_secrets, uid);
--	}
--
--	secrets = read_secrets_file (error);
--	if (secrets) {
--		success = TRUE;
 +	if (session_secrets)
 +		g_hash_table_remove (session_secrets, uid);
- 
--		if (g_key_file_remove_key (secrets, SECRETS_SECTION, uid, NULL)) {
--			success = store_secrets_file (secrets, error);
--		}
-+	target = win32_credential_target (uid);
- 
--		g_key_file_free (secrets);
++
++	target = win32_credential_target (uid, 0);
++
 +	if (!CredDeleteW ((LPCWSTR) target, CRED_TYPE_GENERIC, 0) && GetLastError () != ERROR_NOT_FOUND) {
 +		win32_set_error_from_last_error (error, "CredDelete");
 +		success = FALSE;
  	}
  
+-	secrets = read_secrets_file (error);
+-	if (secrets) {
+-		success = TRUE;
 +	g_free (target);
-+
+ 
+-		if (g_key_file_remove_key (secrets, SECRETS_SECTION, uid, NULL)) {
+-			success = store_secrets_file (secrets, error);
+-		}
++	win32_credential_delete_chunks (uid, 1);
+ 
+-		g_key_file_free (secrets);
+-	}
 +	e_util_safe_free_string (legacy_secrets_file_take (uid, TRUE));
-+
+ 
  	G_UNLOCK (secrets_file);
  
  	return success;
@@ -1625,7 +1883,7 @@ index ad2cccf..69495cb 100644
  
  #define KEYRING_ITEM_ATTRIBUTE_UID	"e-source-uid"
 diff --git a/src/libedataserver/e-source-registry.c b/src/libedataserver/e-source-registry.c
-index 91c92f1..dca5238 100644
+index 91c92f173..dca52380e 100644
 --- a/src/libedataserver/e-source-registry.c
 +++ b/src/libedataserver/e-source-registry.c
 @@ -1070,6 +1070,12 @@ source_registry_object_manager_thread (gpointer data)
@@ -1642,7 +1900,7 @@ index 91c92f1..dca5238 100644
  		G_BUS_TYPE_SESSION,
  		G_DBUS_OBJECT_MANAGER_CLIENT_FLAGS_NONE,
 diff --git a/src/libedataserver/e-time-utils.c b/src/libedataserver/e-time-utils.c
-index 56cdccb..689ee63 100644
+index 56cdccb82..689ee639d 100644
 --- a/src/libedataserver/e-time-utils.c
 +++ b/src/libedataserver/e-time-utils.c
 @@ -2099,6 +2099,16 @@ e_mktime_utc (struct tm *tm)
@@ -1679,7 +1937,7 @@ index 56cdccb..689ee63 100644
  }
  
 diff --git a/src/libedataserver/libedataserver.pc.in b/src/libedataserver/libedataserver.pc.in
-index 683d343..344dffe 100644
+index 683d343a2..344dffe80 100644
 --- a/src/libedataserver/libedataserver.pc.in
 +++ b/src/libedataserver/libedataserver.pc.in
 @@ -13,6 +13,6 @@ Name: libedataserver
@@ -1691,7 +1949,7 @@ index 683d343..344dffe 100644
  Libs: -L${libdir} -ledataserver-@API_VERSION@
  Cflags: -I${privincludedir}
 diff --git a/src/modules/cache-reaper/module-cache-reaper.c b/src/modules/cache-reaper/module-cache-reaper.c
-index a255863..744f383 100644
+index a255863db..744f383a5 100644
 --- a/src/modules/cache-reaper/module-cache-reaper.c
 +++ b/src/modules/cache-reaper/module-cache-reaper.c
 @@ -7,8 +7,8 @@
@@ -1706,7 +1964,7 @@ index a255863..744f383 100644
  G_MODULE_EXPORT void
  e_module_load (GTypeModule *type_module)
 diff --git a/src/modules/gnome-online-accounts/module-credentials-goa.c b/src/modules/gnome-online-accounts/module-credentials-goa.c
-index c1edb6f..9327acd 100644
+index c1edb6ffb..9327acded 100644
 --- a/src/modules/gnome-online-accounts/module-credentials-goa.c
 +++ b/src/modules/gnome-online-accounts/module-credentials-goa.c
 @@ -7,8 +7,8 @@
@@ -1721,7 +1979,7 @@ index c1edb6f..9327acd 100644
  G_MODULE_EXPORT void
  e_module_load (GTypeModule *type_module)
 diff --git a/src/modules/gnome-online-accounts/module-gnome-online-accounts.c b/src/modules/gnome-online-accounts/module-gnome-online-accounts.c
-index 2a5e27c..629af56 100644
+index 2a5e27c04..629af56a8 100644
 --- a/src/modules/gnome-online-accounts/module-gnome-online-accounts.c
 +++ b/src/modules/gnome-online-accounts/module-gnome-online-accounts.c
 @@ -85,8 +85,8 @@ struct _EGnomeOnlineAccountsClass {
@@ -1736,7 +1994,7 @@ index 2a5e27c..629af56 100644
  /* Forward Declarations */
  GType e_gnome_online_accounts_get_type (void);
 diff --git a/src/modules/google-backend/module-google-backend.c b/src/modules/google-backend/module-google-backend.c
-index a609033..efc728e 100644
+index a609033d5..efc728e4c 100644
 --- a/src/modules/google-backend/module-google-backend.c
 +++ b/src/modules/google-backend/module-google-backend.c
 @@ -59,8 +59,8 @@ struct _EGoogleBackendFactoryClass {
@@ -1751,7 +2009,7 @@ index a609033..efc728e 100644
  /* Forward Declarations */
  GType e_google_backend_get_type (void);
 diff --git a/src/modules/oauth2-services/module-oauth2-services.c b/src/modules/oauth2-services/module-oauth2-services.c
-index a898299..920318b 100644
+index a898299a1..920318b02 100644
 --- a/src/modules/oauth2-services/module-oauth2-services.c
 +++ b/src/modules/oauth2-services/module-oauth2-services.c
 @@ -271,8 +271,8 @@ e_oauth2_source_monitor_init (EOAuth2SourceMonitor *extension)
@@ -1766,7 +2024,7 @@ index a898299..920318b 100644
  G_MODULE_EXPORT void
  e_module_load (GTypeModule *type_module)
 diff --git a/src/modules/outlook-backend/module-outlook-backend.c b/src/modules/outlook-backend/module-outlook-backend.c
-index 086316b..82f4015 100644
+index 086316bdf..82f4015d1 100644
 --- a/src/modules/outlook-backend/module-outlook-backend.c
 +++ b/src/modules/outlook-backend/module-outlook-backend.c
 @@ -59,8 +59,8 @@ struct _EOutlookBackendFactoryClass {
@@ -1781,7 +2039,7 @@ index 086316b..82f4015 100644
  /* Forward Declarations */
  GType e_outlook_backend_get_type (void);
 diff --git a/src/modules/secret-monitor/module-secret-monitor.c b/src/modules/secret-monitor/module-secret-monitor.c
-index d78b1aa..b60da60 100644
+index d78b1aa5e..b60da600d 100644
 --- a/src/modules/secret-monitor/module-secret-monitor.c
 +++ b/src/modules/secret-monitor/module-secret-monitor.c
 @@ -61,8 +61,8 @@ static SecretSchema password_schema = {
@@ -1796,7 +2054,7 @@ index d78b1aa..b60da60 100644
  /* Forward Declarations */
  GType e_secret_monitor_get_type (void);
 diff --git a/src/modules/trust-prompt/module-trust-prompt.c b/src/modules/trust-prompt/module-trust-prompt.c
-index 9f48913..8d09e73 100644
+index 9f4891328..8d09e73d7 100644
 --- a/src/modules/trust-prompt/module-trust-prompt.c
 +++ b/src/modules/trust-prompt/module-trust-prompt.c
 @@ -25,8 +25,8 @@ struct _ETrustPromptClass {
@@ -1811,7 +2069,7 @@ index 9f48913..8d09e73 100644
  /* Forward Declarations */
  GType e_trust_prompt_get_type (void);
 diff --git a/src/modules/webdav-backend/module-webdav-backend.c b/src/modules/webdav-backend/module-webdav-backend.c
-index d613f0d..ad6ced6 100644
+index d613f0d67..ad6ced6ef 100644
 --- a/src/modules/webdav-backend/module-webdav-backend.c
 +++ b/src/modules/webdav-backend/module-webdav-backend.c
 @@ -40,8 +40,8 @@ struct _EWebDAVBackendFactoryClass {
@@ -1826,7 +2084,7 @@ index d613f0d..ad6ced6 100644
  /* Forward Declarations */
  GType e_webdav_backend_get_type (void);
 diff --git a/src/modules/yahoo-backend/module-yahoo-backend.c b/src/modules/yahoo-backend/module-yahoo-backend.c
-index a50cb33..9740ccf 100644
+index a50cb3349..9740ccf63 100644
 --- a/src/modules/yahoo-backend/module-yahoo-backend.c
 +++ b/src/modules/yahoo-backend/module-yahoo-backend.c
 @@ -58,8 +58,8 @@ struct _EYahooBackendFactoryClass {
@@ -1841,7 +2099,7 @@ index a50cb33..9740ccf 100644
  /* Forward Declarations */
  GType e_yahoo_backend_get_type (void);
 diff --git a/src/services/evolution-alarm-notify/CMakeLists.txt b/src/services/evolution-alarm-notify/CMakeLists.txt
-index 5939990..398d708 100644
+index 593999089..398d70865 100644
 --- a/src/services/evolution-alarm-notify/CMakeLists.txt
 +++ b/src/services/evolution-alarm-notify/CMakeLists.txt
 @@ -58,7 +58,10 @@ target_link_libraries(evolution-alarm-notify

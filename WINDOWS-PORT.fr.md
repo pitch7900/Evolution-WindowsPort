@@ -21,6 +21,10 @@ Windows. `git diff <import>..<commit Windows> -- evolution` donne donc le
 correctif complet. evolution-ews (commit amont `19cb82b3`) est importé de la
 même façon (`evolution-ews\.git-upstream` en local).
 
+Depuis le 2026-11-28, les trois projets suivent GNOME `master` 3.63.1 (EDS `55d9d5a43`,
+Evolution `9165406943`, evolution-ews `81cee464`). La procédure pour intégrer de nouvelles
+versions amont (lecture seule depuis GNOME, jamais de push) est dans [`UPSTREAM.md`](UPSTREAM.md).
+
 Sur le poste de développement, l'historique amont (GNOME) des deux projets
 est conservé localement dans `evolution\.git-upstream` et
 `evolution-data-server\.git-upstream` (ignorés par Git, branche
@@ -32,7 +36,7 @@ git --git-dir=evolution-data-server\.git-upstream --work-tree=evolution-data-ser
 
 Les modifications Windows d'EDS sont également conservées sous forme de
 patch (`tools/patches/evolution-data-server.patch`, établi sur le
-commit EDS `ea6b0124d`). Si EDS doit être recloné depuis l'amont,
+commit EDS `55d9d5a43`, voir [`UPSTREAM.md`](UPSTREAM.md)). Si EDS doit être recloné depuis l'amont,
 `tools\check-prereqs.bat -Install` le clone et applique ce patch.
 
 ### 2. Vérifier les prérequis
@@ -189,8 +193,8 @@ modifié pour cela.
 
 Elles sont exportées dans `tools/patches/evolution-data-server.patch`.
 Après chaque modification d'EDS, régénérer le patch depuis la racine du dépôt :
-`git diff --relative=evolution-data-server <commit d'import> -- evolution-data-server > tools\patches\evolution-data-server.patch`
-(`<commit d'import>` : commit d'import des sources amont, voir « Démarrage rapide »).
+`git --git-dir=<travail>\evolution-data-server.git diff <commit amont> HEAD > tools\patches\evolution-data-server.patch` (voir [`UPSTREAM.md`](UPSTREAM.md), « Régénérer le patch EDS »)
+(`<commit amont>` : commit GNOME sur lequel le patch est établi, désormais `55d9d5a43`).
 
 - `src/libedataserver/e-secret-store.c` : la mise en œuvre Win32 historique
   stockait les mots de passe encodés en base64 (donc en clair) dans
@@ -579,7 +583,7 @@ jalon du client natif. S/MIME, qui passe par NSS, n'est pas concerné.
 ### Compilation d'evolution-ews
 
 Sources dans `<workspace>\evolution-ews` (dépôt GNOME, commit amont
-`19cb82b3`, branche `windows-native`). Script : `tools\build-ews.bat`
+`81cee464`, branche `windows-native`). Script : `tools\build-ews.bat`
 (après `build-eds.bat`), avec `WITH_EVOLUTION=OFF` : seules les parties EDS
 sont compilées (fournisseurs Camel `ews` et `microsoft365`, backends carnet
 d'adresses et agenda, modules du registre, bibliothèques privées

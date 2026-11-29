@@ -38,6 +38,7 @@ c:\Users\chris\VSCode\Evolution-WindowsPort\
 ├── TODO.md                       # Exhaustive reference of specifications and tasks
 ├── QUICKWINS.md                  # High-impact priority tasks (evolving)
 ├── TESTS.md                      # Guide and specification of the test suite
+├── UPSTREAM.md                   # Following GNOME: updating EDS / Evolution / EWS (procedure + state)
 ├── locks/                        # Local JSON locks against multi-agent collisions (git-ignored)
 │
 ├── winui/
@@ -246,6 +247,10 @@ This `LLM.md` file deliberately contains **no static listing of done or to-do ta
   - As soon as a task is developed and validated by the test suite (`tools\run-tests.bat`), it **must be ticked** (`- [x]`) in the relevant source files ([`ROADMAP.md`](ROADMAP.md), [`QUICKWINS.md`](QUICKWINS.md) and/or [`TODO.md`](TODO.md)).
   - The corresponding entry **must be recorded in [`CHANGELOG.md`](CHANGELOG.md)** under the `## [<version>] — en cours` section with a clear description of the functional and technical contribution.
   - The task gets a **dedicated atomic commit** before moving on to the next task.
+
+### 7.3. Updating the GNOME sources (EDS, Evolution, evolution-ews)
+
+The three GNOME projects are vendored in the repository. **Before any upstream update, read [`UPSTREAM.md`](UPSTREAM.md)** (procedure, reference state, pitfalls, checks). Mandatory rules: **read-only from GNOME (never `git push` to GNOME)**, work on copies via `tools\sync-upstream.ps1`, test on a **copy of the `gtk-build` prefix** (never run `build-eds.bat` directly on the shared prefix), and update the "Reference state" table of `UPSTREAM.md` at every synchronization.
 
 ---
 

@@ -47,6 +47,7 @@ $Prefix    = Join-Path $GtkBuild 'gtk\x64\release'
 
 # Pinned third-party sources
 $EdsGit        = 'https://gitlab.gnome.org/GNOME/evolution-data-server.git'
+$EdsBase       = '55d9d5a43'   # commit amont sur lequel est établi tools\patches\evolution-data-server.patch (voir UPSTREAM.md)
 $EdsBranch     = 'windows-native'
 $NssGit        = 'https://github.com/nss-dev/nss.git'
 $NsprVersion   = '4.38'
@@ -284,7 +285,7 @@ Test-Prerequisite -Name 'evolution-data-server sources' -Check {
     if (Test-Path (Join-Path $EdsSrc 'CMakeLists.txt')) { $EdsSrc }
 } -Installer {
     Invoke-Native 'git' @('clone', $EdsGit, $EdsSrc)
-    Invoke-Native 'git' @('-C', $EdsSrc, 'switch', '-c', $EdsBranch)
+    Invoke-Native 'git' @('-C', $EdsSrc, 'switch', '-c', $EdsBranch, $EdsBase)
     # Windows port changes to EDS are kept as a patch in this repository
     Invoke-Native 'git' @('-C', $EdsSrc, 'apply', '--ignore-whitespace',
         (Join-Path $MsvcDir 'patches\evolution-data-server.patch'))
