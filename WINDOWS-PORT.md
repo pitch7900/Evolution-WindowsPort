@@ -21,6 +21,10 @@ changes. `git diff <import>..<Windows commit> -- evolution` therefore gives the
 complete patch. evolution-ews (upstream commit `19cb82b3`) is imported the
 same way (`evolution-ews\.git-upstream` locally).
 
+Since 2026-11-28 the three projects follow GNOME `master` 3.63.1 (EDS `55d9d5a43`,
+Evolution `9165406943`, evolution-ews `81cee464`). The procedure to integrate new upstream
+versions (read-only from GNOME, never any push) is in [`UPSTREAM.md`](UPSTREAM.md).
+
 On the development machine, the upstream (GNOME) history of both projects
 is kept locally in `evolution\.git-upstream` and
 `evolution-data-server\.git-upstream` (ignored by Git, branch
@@ -32,7 +36,7 @@ git --git-dir=evolution-data-server\.git-upstream --work-tree=evolution-data-ser
 
 The Windows changes to EDS are also kept as a
 patch (`tools/patches/evolution-data-server.patch`, based on EDS commit
-`ea6b0124d`). If EDS has to be re-cloned from upstream,
+`55d9d5a43`, see [`UPSTREAM.md`](UPSTREAM.md)). If EDS has to be re-cloned from upstream,
 `tools\check-prereqs.bat -Install` clones it and applies this patch.
 
 ### 2. Check the prerequisites
@@ -189,8 +193,8 @@ modified for this.
 
 They are exported to `tools/patches/evolution-data-server.patch`.
 After each change to EDS, regenerate the patch from the repository root:
-`git diff --relative=evolution-data-server <import commit> -- evolution-data-server > tools\patches\evolution-data-server.patch`
-(`<import commit>`: the import commit of the upstream sources, see "Quick start").
+`git --git-dir=<work>\evolution-data-server.git diff <upstream commit> HEAD > tools\patches\evolution-data-server.patch` (see [`UPSTREAM.md`](UPSTREAM.md), "Regenerate the EDS patch")
+(`<upstream commit>`: the GNOME commit the patch is based on, now `55d9d5a43`).
 
 - `src/libedataserver/e-secret-store.c`: the historical Win32 implementation
   stored passwords base64-encoded (hence in clear text) in
@@ -579,7 +583,7 @@ milestone of the native client. S/MIME, which goes through NSS, is not concerned
 ### Building evolution-ews
 
 Sources in `<workspace>\evolution-ews` (GNOME repository, upstream commit
-`19cb82b3`, `windows-native` branch). Script: `tools\build-ews.bat`
+`81cee464`, `windows-native` branch). Script: `tools\build-ews.bat`
 (after `build-eds.bat`), with `WITH_EVOLUTION=OFF`: only the EDS parts
 are built (Camel providers `ews` and `microsoft365`, address book
 and calendar backends, registry modules, private libraries

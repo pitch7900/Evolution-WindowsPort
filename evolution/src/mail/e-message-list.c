@@ -26,6 +26,7 @@ struct _EMessageListNode {
 	GObject parent_instance;
 	CamelFolderViewRow *row;
 	CamelFolderViewGeneration *generation;
+	const gchar *uid;
 	gchar *group_label;
 	guint row_index;
 	guint depth;
@@ -47,6 +48,7 @@ e_message_list_node_finalize (GObject *object)
 
 	self->row = NULL;
 	g_clear_pointer (&self->generation, camel_folder_view_generation_unref);
+	g_clear_pointer (&self->uid, camel_pstring_free);
 	g_free (self->group_label);
 
 	G_OBJECT_CLASS (e_message_list_node_parent_class)->finalize (object);
@@ -132,6 +134,7 @@ model_get_rows (EVirtualTreeModel *model,
 
 				node->row = row;
 				node->generation = camel_folder_view_ref_current_generation (self->folder_view);
+				node->uid = camel_pstring_strdup (uid);
 				depth = camel_folder_view_get_depth (self->folder_view, uid);
 				node->depth = self->grouping_active ? depth + 1 : depth;
 				node->expandable = camel_folder_view_is_expandable (self->folder_view, uid);
@@ -283,10 +286,7 @@ model_get_row_key (EVirtualTreeModel *model,
 {
 	EMessageListNode *node = E_MESSAGE_LIST_NODE (row_object);
 
-	if (node->row)
-		return camel_folder_view_row_get_uid (node->row);
-
-	return NULL;
+	return node->uid;
 }
 
 static EVirtualTreeKeyType
@@ -3262,6 +3262,7 @@ e_message_list_constructed (GObject *object)
 	g_signal_connect (self->vtree, "destroy",
 		G_CALLBACK (gtk_widget_destroyed), &self->vtree);
 	e_virtual_tree_set_selection_mode (self->vtree, GTK_SELECTION_MULTIPLE);
+	e_virtual_tree_set_auto_select_on_removal (self->vtree, FALSE);
 	g_signal_connect (self->vtree, "get-legacy-etable-column-map",
 		G_CALLBACK (message_list_get_legacy_etable_column_map_cb), NULL);
 	g_settings_bind (self->mail_settings, "message-list-sort-on-header-click",
@@ -4189,10 +4190,73 @@ get_node_uid (GObject *row_obj)
 {
 	EMessageListNode *node = E_MESSAGE_LIST_NODE (row_obj);
 
-	if (node->row)
-		return camel_folder_view_row_get_uid (node->row);
+	return node->uid;
+}
 
-	return NULL;
+gboolean
+e_message_list_select_skip_uids (EMessageList *self,
+				 EMessageListSelectDirection direction,
+				 GPtrArray *skip_uids)
+{
+	EVirtualTreeModel *model;
+	GHashTable *skip_set = NULL;
+	guint total, ii;
+	gint cursor, step;
+	gboolean forward;
+
+	g_return_val_if_fail (E_IS_MESSAGE_LIST (self), FALSE);
+
+	model = E_VIRTUAL_TREE_MODEL (self->model);
+	total = e_virtual_tree_model_get_row_count (model);
+	if (total == 0)
+		return FALSE;
+
+	if (skip_uids && skip_uids->len > 0) {
+		skip_set = g_hash_table_new (g_str_hash, g_str_equal);
+
+		for (ii = 0; ii < skip_uids->len; ii++) {
+			g_hash_table_add (skip_set, g_ptr_array_index (skip_uids, ii));
+		}
+	}
+
+	forward = (direction & E_MESSAGE_LIST_SELECT_DIRECTION) == E_MESSAGE_LIST_SELECT_NEXT;
+	step = forward ? 1 : -1;
+	cursor = e_virtual_tree_get_cursor (self->vtree);
+
+	if (cursor < 0)
+		ii = forward ? 0 : total - 1;
+	else
+		ii = (guint) (cursor + step);
+
+	while (ii < total) {
+		GObject *row_obj;
+		const gchar *uid;
+		gboolean skip;
+
+		row_obj = e_virtual_tree_model_dup_row (model, ii);
+		if (!row_obj) {
+			ii = (guint) ((gint) ii + step);
+			continue;
+		}
+
+		uid = get_node_uid (row_obj);
+		skip = uid && skip_set && g_hash_table_contains (skip_set, uid);
+		g_object_unref (row_obj);
+
+		if (!skip) {
+			e_virtual_tree_set_cursor (self->vtree, (gint) ii);
+			e_virtual_tree_unselect_all (self->vtree);
+			e_virtual_tree_select_row (self->vtree, ii);
+			g_clear_pointer (&skip_set, g_hash_table_destroy);
+			return TRUE;
+		}
+
+		ii = (guint) ((gint) ii + step);
+	}
+
+	g_clear_pointer (&skip_set, g_hash_table_destroy);
+
+	return FALSE;
 }
 
 GPtrArray *
