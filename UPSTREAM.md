@@ -119,6 +119,13 @@ GNOME commit, `git apply --check --ignore-whitespace tools\patches\evolution-dat
   ("Sync") so nothing is lost, hence the value of `-Promote`.
 - **Applying to the monorepo.** `git apply --cached` then `git checkout` of the files: do not use
   `git apply --index` (CRLF in the working tree breaks the context).
+- **Compiler pinned by CMake.** Each `build\intermediate\<project>` folder remembers its compiler in
+  `CMakeCache.txt`. A folder configured under Visual Studio 2022 stays there, while `env.bat` picks Visual
+  Studio 2026 by default: a test copy in a fresh folder therefore builds with a different toolchain than
+  the repository (DLLs of different sizes, and the MSI bundles the runtime of the toolchain used). Before
+  an update, check `CMAKE_C_COMPILER` in the caches; to switch toolchain, delete `eds`, `ews`, `evo-core`,
+  `winui-app-obj` (and `msi-*`) in `build\intermediate`, then rebuild everything. Reference toolchain
+  since 1.3.9: Visual Studio 2026 (MSVC 14.51).
 - **Shared profile.** The test application reads the same profile as the regular install
   (`%LOCALAPPDATA%\EvolutionWin`, EDS sources and caches, credentials). A new EDS may migrate that data
   irreversibly: test with the test mailbox, do not delete any existing account.

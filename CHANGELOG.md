@@ -10,11 +10,12 @@ le fichier [`VERSION`](VERSION) ; c'est aussi celle de l'installeur
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 numérotation [SemVer](https://semver.org/lang/fr/).
 
-## [1.3.10] — en cours
+## [1.3.10] — 2026-11-29
 
 ### Modifié
 
-- _(à venir)_
+- **Validation de la mise à jour GNOME (1.3.9) sur un compte réel** : la messagerie IMAP, un compte professionnel Microsoft 365 (OAuth2, EWS) et un compte Google (OAuth2, avec réception dans le programme d'un message envoyé depuis le compte M365) fonctionnent avec les sources EDS / Evolution / EWS fusionnées de GNOME `master` 3.63.1, sur le build Visual Studio 2026 de l'environnement de développement. Le PKCE de Yahoo, également modifié par GNOME, n'a pas pu être testé (pas de compte Yahoo).
+- **Outillage — chaîne de compilation Visual Studio 2026** : l'environnement de développement (EDS, EWS, `evo-core`, application) est reconstruit avec Visual Studio 2026 (MSVC 14.51), comme le MSI 1.3.9 ; il restait configuré sous Visual Studio 2022 (CMake mémorise le compilateur par dossier de build). La note [`UPSTREAM.md`](UPSTREAM.md) / [`UPSTREAM.fr.md`](UPSTREAM.fr.md) décrit ce piège et la marche à suivre pour changer de chaîne.
 
 ## [1.3.9] — 2026-11-29
 
